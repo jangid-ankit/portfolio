@@ -6,7 +6,6 @@ import {
   useGLTF,
   Edges,
   PresentationControls,
-  Environment,
   ContactShadows,
   useAnimations,
   OrbitControls,
@@ -14,9 +13,11 @@ import {
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
 
+const modelUrl = "/mini_cs.glb";
+
 export default function ProjectBCanvas() {
   return (
-    <ProjectCanvas>
+    <ProjectCanvas modelUrl={modelUrl}>
       <ambientLight intensity={0} />
       <spotLight
         position={[10, 10, 10]}
@@ -40,7 +41,6 @@ export default function ProjectBCanvas() {
         <AutoRotatingModel />
       </PresentationControls>
       {/* <ContactShadows position={[0, -1.4, 0]} opacity={0.75} scale={10} blur={3} far={4} /> */}
-      <Environment preset="sunset" environmentIntensity={0.6} />
     </ProjectCanvas>
   );
 }
@@ -69,7 +69,7 @@ function AutoRotatingModel() {
 
 function PiCase(props) {
   const group = useRef(null);
-  const { nodes, materials, animations } = useGLTF("/mini_cs.glb");
+  const { nodes, materials, animations } = useGLTF(modelUrl);
   const { actions } = useAnimations(animations, group);
 
   useEffect(() => {

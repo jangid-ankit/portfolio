@@ -6,7 +6,6 @@ import {
   useGLTF,
   Edges,
   PresentationControls,
-  Environment,
   ContactShadows,
   useAnimations,
   OrbitControls,
@@ -14,9 +13,11 @@ import {
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
 
+const modelUrl = "/cb350_guard.glb";
+
 export default function ProjectDCanvas() {
   return (
-    <ProjectCanvas>
+    <ProjectCanvas modelUrl={modelUrl} environmentIntensity={1.2}>
       <ambientLight intensity={0} />
       <spotLight
         position={[10, 10, 10]}
@@ -40,7 +41,6 @@ export default function ProjectDCanvas() {
         <AutoRotatingModel />
       </PresentationControls>
       {/* <ContactShadows position={[0, -1.4, 0]} opacity={0.75} scale={10} blur={3} far={4} /> */}
-      <Environment preset="sunset" environmentIntensity={1.2} />
     </ProjectCanvas>
   );
 }
@@ -69,7 +69,7 @@ function AutoRotatingModel() {
 
 function CB350Guard(props) {
   const group = useRef(null);
-  const { nodes, materials, animations } = useGLTF("/cb350_guard.glb");
+  const { nodes, materials, animations } = useGLTF(modelUrl);
   const { actions } = useAnimations(animations, group);
 
   useEffect(() => {
