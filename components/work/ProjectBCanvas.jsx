@@ -1,6 +1,7 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
+import ProjectCanvas from "./ProjectCanvas";
 import {
   useGLTF,
   Edges,
@@ -10,19 +11,12 @@ import {
   useAnimations,
   OrbitControls,
 } from "@react-three/drei";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import * as THREE from "three";
 
 export default function ProjectBCanvas() {
-  const [hovered, setHovered] = useState(false);
   return (
-    <Canvas
-      onPointerOver={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-      shadows
-      camera={{ position: [0, -2, 8], fov: 25 }}
-      style={{ touchAction: "none", background: "#EBEBEB" }}
-    >
+    <ProjectCanvas>
       <ambientLight intensity={0} />
       <spotLight
         position={[10, 10, 10]}
@@ -47,7 +41,7 @@ export default function ProjectBCanvas() {
       </PresentationControls>
       {/* <ContactShadows position={[0, -1.4, 0]} opacity={0.75} scale={10} blur={3} far={4} /> */}
       <Environment preset="sunset" environmentIntensity={0.6} />
-    </Canvas>
+    </ProjectCanvas>
   );
 }
 
