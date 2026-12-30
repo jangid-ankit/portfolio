@@ -2,6 +2,7 @@
 
 import { useFrame } from "@react-three/fiber";
 import ProjectCanvas from "./ProjectCanvas";
+import { useBatchedParts } from "./useBatchedParts";
 import {
   useGLTF,
   Edges,
@@ -71,6 +72,7 @@ function Model(props) {
   const group = useRef(null);
   const { nodes, materials, animations } = useGLTF(modelUrl);
   const { actions } = useAnimations(animations, group);
+  useBatchedParts(group, animations);
 
   useEffect(() => {
     // Play all available animations

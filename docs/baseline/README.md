@@ -22,12 +22,14 @@ Four GLBs account for 4.07 MB transferred. The shared sunset HDR adds 1.40 MB. T
 
 | Model | Mobile top (CSS px) | Approx. draw calls per active frame |
 | --- | ---: | ---: |
-| Crash guard | 810 | 28 |
-| Planter mechanics | 1170 | 244 |
-| Planter control system | 1506 | 464 |
-| Pi enclosure | 1842 | 130 |
+| Crash guard | 810 | 14 |
+| Planter mechanics | 1170 | 122 |
+| Planter control system | 1506 | 232 |
+| Pi enclosure | 1842 | 65 |
 
-Only 34 px of the first canvas appeared in the initial 844 px viewport. The three fully offscreen canvases accounted for about 97% of draw calls. All four continued submitting work at roughly 30 active frames per second each, about 25,900 calls per second combined. Draw counts describe workload, not GPU time or power consumption. In one separate desktop check, Chrome main-thread task time was 140 ms/s on Work and under 1 ms/s on Tech Stack over three seconds each.
+Only 34 px of the first canvas appeared in the initial 844 px viewport. The three fully offscreen canvases accounted for about 97% of draw calls. All four continued submitting work at roughly 60 active frames per second each, about 25,900 calls per second combined. Draw counts describe workload, not GPU time or power consumption. In one separate desktop check, Chrome main-thread task time was 140 ms/s on Work and under 1 ms/s on Tech Stack over three seconds each.
+
+**Measurement correction from [Phase 1.3](../phase-1-3/README.md).** The initial counter grouped two frames together, doubling the per-frame figures and halving the estimated frame rate. Sampling individual renders on the unchanged meshes confirmed these corrected counts. The measured draws per second and raw CSV remain unchanged.
 
 ## Interaction and layout
 

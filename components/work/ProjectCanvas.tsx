@@ -5,6 +5,7 @@ import { Environment, useEnvironment, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
 const environmentFile = "/venice_sunset_1k.hdr";
+useGLTF.setDecoderPath("/draco/");
 
 type ProjectCanvasProps = {
   children: ReactNode;
