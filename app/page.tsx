@@ -2,6 +2,13 @@ import SocialLinks from "../components/SocialLinks";
 import Tabs from "../components/Tabs";
 import UniverseProfile from "../components/Universes";
 
+import { pageMetadata } from "../lib/seo";
+
+export const metadata = pageMetadata(
+  "Ankit Jangid | IoT, Digital Twins and Engineering",
+  "Explore Ankit Jangid’s engineering projects, from IoT hardware and sensor networks to digital twins, software and interactive 3D models.",
+);
+
 export default function Home() {
   return (
     <>

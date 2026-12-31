@@ -2,17 +2,19 @@
 
 import ProjectCard from "./ProjectCard";
 import { createThumbnail } from "./ProjectThumbnail";
+import { portfolio } from "../../lib/portfolio";
 
-const CrashGuard = createThumbnail("/cb350_guard.glb", () =>
-  import("./ProjectDCanvas")
-);
-const Mechanics = createThumbnail("/mini_mechanics.glb", () =>
-  import("./ProjectACanvas")
-);
-const ControlSystem = createThumbnail("/mini_cs.glb", () =>
-  import("./ProjectBCanvas")
-);
-const PiCase = createThumbnail("/pi.glb", () => import("./ProjectCCanvas"));
+const scenes = {
+  cb350_guard: () => import("./ProjectDCanvas"),
+  mini_mechanics: () => import("./ProjectACanvas"),
+  mini_cs: () => import("./ProjectBCanvas"),
+  pi: () => import("./ProjectCCanvas"),
+};
+
+const projects = portfolio.map(({ model, ...project }) => ({
+  ...project,
+  Thumbnail: createThumbnail(`/${model}.glb`, scenes[model]),
+}));
 
 export default function WorkSection({ animate = true }: { animate?: boolean | null }) {
   return (
@@ -22,37 +24,11 @@ export default function WorkSection({ animate = true }: { animate?: boolean | nu
         sm:max-w-3xl sm:grid-cols-[repeat(2,minmax(0,20rem))]
         lg:max-w-6xl lg:grid-cols-[repeat(3,minmax(0,20rem))]"
     >
-      <ProjectCard
-        href="/work/engineering-a-safer-crash-guard"
-        title="Engineering a Safer Crash Guard"
-        description="Inspired from a real-life incident"
-      >
-        <CrashGuard animate={animate} />
-      </ProjectCard>
-
-      <ProjectCard
-        href="/work/smart-planter-mechanics-and-fog-system"
-        title="Smart Planter - Mechanics"
-        description="Can create the imagined."
-      >
-        <Mechanics animate={animate} />
-      </ProjectCard>
-
-      <ProjectCard
-        href="/work/smart-planter-control-system"
-        title="Smart Planter - Control System"
-        description="Can automate anything."
-      >
-        <ControlSystem animate={animate} />
-      </ProjectCard>
-
-      <ProjectCard
-        href="/work/raspberry-pi-4-enclosure"
-        title="Raspberry Pi Cooling Case"
-        description="Precise engineering. 4000+ downloads on GrabCad"
-      >
-        <PiCase animate={animate} />
-      </ProjectCard>
+      {projects.map(({ slug, title, caption, Thumbnail }) => (
+        <ProjectCard key={slug} href={`/work/${slug}`} title={title} description={caption}>
+          <Thumbnail animate={animate} />
+        </ProjectCard>
+      ))}
     </ul>
   );
 }

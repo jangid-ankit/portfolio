@@ -5,6 +5,10 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import styles from './article.module.css';
 import { Text, renderBlocks } from '../../../components/RenderNotion';
+import { cache } from 'react';
+import { pageMetadata } from '../../../lib/seo';
+import { portfolio } from '../../../lib/portfolio';
+
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
   timeZone: 'UTC',
@@ -28,17 +32,36 @@ function ProjectUnavailable() {
   );
 }
 
-export default async function Project({ params }) {
-  if (!getProject) return <ProjectUnavailable />;
-
-  const { slug } = await params;
-  let project;
+// Metadata and page rendering must see the same Notion result, including failures.
+const loadProject = cache(async (slug) => {
+  if (!getProject) return undefined;
   try {
-    project = await getProject(slug);
+    return await getProject(slug);
   } catch (error) {
     console.error('Failed to load project from Notion', error.code || error.name);
-    return <ProjectUnavailable />;
+    return undefined;
   }
+});
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const project = await loadProject(slug);
+  if (!project) {
+    return {
+      title: project === null ? 'Project not found' : 'Project temporarily unavailable',
+      robots: { index: false },
+    };
+  }
+  const title = project.title.map(part => part.plain_text).join('');
+  const entry = portfolio.find(item => item.slug === slug);
+  const description = entry?.description || `${title}, an engineering project by Ankit Jangid.`;
+  return pageMetadata(`${title} | Ankit Jangid`, description, slug, project.updated);
+}
+
+export default async function Project({ params }) {
+  const { slug } = await params;
+  const project = await loadProject(slug);
+  if (project === undefined) return <ProjectUnavailable />;
   if (!project) notFound();
 
   const { title, executed, updated, blocks } = project;

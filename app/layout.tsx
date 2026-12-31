@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Engineer The Imagined",
-  description: "Ankit's Portfolio",
+  title: "Ankit Jangid",
+  authors: [{ name: "Ankit Jangid" }],
 };
 
 export default function RootLayout({
