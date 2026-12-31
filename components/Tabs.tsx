@@ -11,7 +11,7 @@ export default function Tabs() {
 
   return (
     <>
-      <div className="flex max-w-6xl gap-6 py-6 mx-auto select-none text-md md:text-md">
+      <div className="mx-auto flex max-w-3xl gap-6 py-6 select-none lg:max-w-6xl">
         <button
           className={`${
             activeTab === "work"

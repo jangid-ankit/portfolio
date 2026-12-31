@@ -8,19 +8,18 @@ export default async function Home() {
   return (
     <>
       <main className="min-h-screen flex flex-col text-[#2d2d2d] md:py-12 px-6 pb-12">
-        <section className="flex flex-col items-center max-w-6xl gap-6 pt-12 mx-auto md:flex-row md:items-start">
-          {/* Text Content */}
-          <div className="md:flex-1 text-[#2d2d2d] order-2 md:order-1 text-left md:text-left">
+        <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 pt-12 md:flex-row md:items-start md:justify-between md:gap-12 lg:max-w-6xl">
+          <div className="md:max-w-[44rem] md:flex-1">
             <h1 className="mb-4 text-2xl font-semibold text-center md:text-left">
               Ankit Jangid
             </h1>
-            <p className="mb-4 text-md text-[#6d6d6d] md:pr-[200px] md:pl-0 px-2">
+            <p className="mb-4 px-2 text-[#6d6d6d] md:px-0">
               Experienced in bridging physical and digital systems. Over my career, I have transitioned from developing foundational IoT hardware and sensor networks to leading the technical execution of enterprise digital twin platforms.
             </p>
-            <p className="mb-4 text-md text-[#6d6d6d] md:pr-[200px] md:pl-0 px-2">
+            <p className="mb-4 px-2 text-[#6d6d6d] md:px-0">
               Outside of work output I like to read, run, motorbike.
             </p>
-            <p className="mb-8 text-md text-[#6d6d6d] md:pr-[200px] md:pl-0 px-2">
+            <p className="mb-8 px-2 text-[#6d6d6d] md:px-0">
               I am always excited to learn through conversations, please feel free
               to reach out if you’d like to collaborate or chat!
             </p>
@@ -29,8 +28,7 @@ export default async function Home() {
             </section>
           </div>
 
-          {/* Image */}
-          <div className="flex-col items-center order-2 ">
+          <div className="shrink-0">
             <UniverseProfile />
           </div>
         </section>

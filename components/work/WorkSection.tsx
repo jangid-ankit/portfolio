@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import ProjectCard from "./ProjectCard";
 import { createThumbnail } from "./ProjectThumbnail";
 
 const CrashGuard = createThumbnail("/cb350_guard.glb", () =>
@@ -16,74 +16,43 @@ const PiCase = createThumbnail("/pi.glb", () => import("./ProjectCCanvas"));
 
 export default function WorkSection() {
   return (
-    <div className="grid grid-cols-1 gap-24 text-gray-600 select-none lg:grid-cols-3">
-      {/* <div className="w-[240px] h-[240px] md:w-[320px] "> */}
-      <div className="w-[320px] h-[240px] mb-6">
+    <ul
+      aria-label="Projects"
+      className="grid w-full max-w-80 grid-cols-1 justify-between gap-x-8 gap-y-10 text-gray-600 select-none
+        sm:max-w-3xl sm:grid-cols-[repeat(2,minmax(0,20rem))]
+        lg:max-w-6xl lg:grid-cols-[repeat(3,minmax(0,20rem))]"
+    >
+      <ProjectCard
+        href="/work/engineering-a-safer-crash-guard"
+        title="Engineering a Safer Crash Guard"
+        description="Inspired from a real-life incident"
+      >
         <CrashGuard />
-        <Link
-          href={`/work/engineering-a-safer-crash-guard`}
-          className="cursor-pointer"
-        >
-          <div className="hover:underline">
-            <h3 className="mt-2 text-lg font-semibold hover:underline hover:text-gray-800">
-              Engineering a Safer Crash Guard
-            </h3>
-            <p className="text-sm text-gray-500">
-              Inspired from a real-life incident
-            </p>
-          </div>
-        </Link>
-      </div>
+      </ProjectCard>
 
-      <div className="h-[240px] w-[320px] ">
+      <ProjectCard
+        href="/work/smart-planter-mechanics-and-fog-system"
+        title="Smart Planter - Mechanics"
+        description="Can create the imagined."
+      >
         <Mechanics />
-        <Link
-          href={`/work/smart-planter-mechanics-and-fog-system`}
-          className="cursor-pointer"
-        >
-          <div className="hover:underline">
-            <h3 className="mt-2 text-lg font-semibold hover:underline hover:text-gray-800">
-              Smart Planter - Mechanics
-            </h3>
-            <p className="text-sm text-gray-500">Can create the imagined.</p>
-          </div>
-        </Link>
-      </div>
+      </ProjectCard>
 
-      <div className="w-[320px] h-[240px]">
+      <ProjectCard
+        href="/work/smart-planter-control-system"
+        title="Smart Planter - Control System"
+        description="Can automate anything."
+      >
         <ControlSystem />
+      </ProjectCard>
 
-        <Link
-          href={`/work/smart-planter-control-system`}
-          className="cursor-pointer"
-        >
-          <div className="hover:underline">
-            <h3 className="mt-2 text-lg font-semibold hover:underline hover:text-gray-800">
-              Smart Planter - Control System
-            </h3>
-            <p className="text-sm text-gray-500">Can automate anything.</p>
-          </div>
-        </Link>
-      </div>
-
-      <div className="w-[320px] h-[240px] mb-6">
+      <ProjectCard
+        href="/work/raspberry-pi-4-enclosure"
+        title="Raspberry Pi Cooling Case"
+        description="Precise engineering. 4000+ downloads on GrabCad"
+      >
         <PiCase />
-        <Link
-          href={`/work/raspberry-pi-4-enclosure`}
-          className="cursor-pointer"
-        >
-          <div className="hover:underline">
-            <h3 className="mt-2 text-lg font-semibold hover:underline hover:text-gray-800">
-              Raspberry Pi Cooling Case
-            </h3>
-            <p className="text-sm text-gray-500">
-              Precise engineering. 4000+ downloads on GrabCad
-            </p>
-          </div>
-        </Link>
-      </div>
-
-      
-    </div>
+      </ProjectCard>
+    </ul>
   );
 }
