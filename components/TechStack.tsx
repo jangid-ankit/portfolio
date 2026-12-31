@@ -8,90 +8,79 @@ const stacks = {
   applications: ["Web", "Mobile", "3D Visualization", "XR", "Digital Twins", "Device Control", "Real-time Data"],
 };
 
+const flow = [
+  {
+    title: "Hardware / IoT",
+    subtitle: "Sense the real world",
+    items: stacks.hardware,
+    output: "Data",
+  },
+  {
+    title: "AI / Data",
+    subtitle: "Turn data into intelligence",
+    items: stacks.ai,
+    output: "Intelligence",
+  },
+  {
+    title: "Software",
+    subtitle: "Build the system",
+    items: stacks.software,
+    output: "Experience",
+  },
+  {
+    title: "Applications",
+    subtitle: "Deliver useful experiences",
+    items: stacks.applications,
+  },
+];
+
 function StackCard({
   title,
   subtitle,
   items,
-  className = "",
+  output,
 }: {
   title: string;
   subtitle: string;
   items: string[];
-  className?: string;
+  output?: string;
 }) {
   return (
-    <div className={`${styles.card} ${className}`}>
-      <div className={styles.cardHeader}>
-        <span className={styles.dot} />
-        <div>
-          <h3>{title}</h3>
-          <p>{subtitle}</p>
-        </div>
-      </div>
-
-      <div className={styles.items}>
+    <section className={styles.card}>
+      <header>
+        <h3>{title}</h3>
+        <p>{subtitle}</p>
+      </header>
+      <ul className={styles.items}>
         {items.map((item) => (
-          <span key={item}>{item}</span>
+          <li key={item}>{item}</li>
         ))}
-      </div>
-    </div>
+      </ul>
+      {output && (
+        <p className={styles.output}>
+          {output}
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M2 9h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </p>
+      )}
+    </section>
   );
 }
 
 export default function TechStack() {
   return (
     <section className={styles.section} aria-label="Tech stack">
-    
-      <div className={styles.system}>
-        {/* Engineering sits above the main information flow */}
-        <StackCard
-          title="3D / ENGINEERING"
-          subtitle="Design · simulate · validate"
-          items={stacks.engineering}
-          className={styles.engineering}
-        />
-
-        <div className={styles.flow}>
-          <StackCard
-            title="HARDWARE / IoT"
-            subtitle="Sense the real world"
-            items={stacks.hardware}
-          />
-
-          <div className={styles.connector}>
-            <span>DATA</span>
-            <i />
-          </div>
-
-          <StackCard
-            title="AI / DATA"
-            subtitle="Turn data into intelligence"
-            items={stacks.ai}
-          />
-
-          <div className={styles.connector}>
-            <span>INTELLIGENCE</span>
-            <i />
-          </div>
-
-          <StackCard
-            title="SOFTWARE"
-            subtitle="Build the system"
-            items={stacks.software}
-          />
-
-          <div className={styles.connector}>
-            <span>EXPERIENCE</span>
-            <i />
-          </div>
-
-          <StackCard
-            title="APPLICATIONS"
-            subtitle="Deliver useful experiences"
-            items={stacks.applications}
-          />
-        </div>
-
+      <h2 className="sr-only">Tech stack</h2>
+      <StackCard
+        title="3D / Engineering"
+        subtitle="Design · simulate · validate"
+        items={stacks.engineering}
+      />
+      <div className={styles.flow}>
+        {flow.map((stage) => (
+          <StackCard key={stage.title} {...stage} />
+        ))}
       </div>
     </section>
   );
