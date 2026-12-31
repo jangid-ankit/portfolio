@@ -2,43 +2,44 @@ import SocialLinks from "../components/SocialLinks";
 import Tabs from "../components/Tabs";
 import UniverseProfile from "../components/Universes";
 
-export default async function Home() {
-  const year = new Date().getFullYear();
-
+export default function Home() {
   return (
     <>
-      <main className="min-h-screen flex flex-col text-[#2d2d2d] md:py-12 px-6 pb-12">
-        <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 pt-12 md:flex-row md:items-start md:justify-between md:gap-12 lg:max-w-6xl">
+      <main className="min-h-screen px-6 pt-7 pb-14 text-neutral-900 md:pt-16 md:pb-20">
+        <section className="mx-auto flex max-w-lg flex-col items-center gap-4 md:max-w-3xl md:flex-row md:items-start md:justify-between md:gap-12 lg:max-w-6xl">
           <div className="md:max-w-[44rem] md:flex-1">
-            <h1 className="mb-4 text-2xl font-semibold text-center md:text-left">
-              Ankit Jangid
+            <h1 className="text-[2.375rem] leading-[1.1] font-bold tracking-[-0.055em] md:text-5xl lg:text-[3.25rem]">
+              Ankit Jangid<span aria-hidden="true" className="text-blue-700">.</span>
             </h1>
-            <p className="mb-4 px-2 text-[#6d6d6d] md:px-0">
-              Experienced in bridging physical and digital systems. Over my career, I have transitioned from developing foundational IoT hardware and sensor networks to leading the technical execution of enterprise digital twin platforms.
+            <p className="mt-3 text-xl leading-snug tracking-tight text-balance md:text-2xl">
+              Experienced in bridging physical and digital systems.
             </p>
-            <p className="mb-4 px-2 text-[#6d6d6d] md:px-0">
-              Outside of work output I like to read, run, motorbike.
-            </p>
-            <p className="mb-8 px-2 text-[#6d6d6d] md:px-0">
-              I am always excited to learn through conversations, please feel free
-              to reach out if you’d like to collaborate or chat!
-            </p>
-            <section className="flex justify-center md:justify-start">
-              <SocialLinks />
-            </section>
+            <div className="mt-4 space-y-2 leading-6 md:space-y-3 md:leading-relaxed text-pretty text-neutral-600">
+              <p>
+                Over my career, I have transitioned from developing foundational IoT
+                hardware and sensor networks to leading the technical execution of
+                enterprise digital twin platforms.
+              </p>
+              <p>Outside of work output I like to read, run, motorbike.</p>
+              <p>
+                I am always excited to learn through conversations, please feel free
+                to reach out if you’d like to collaborate or chat!
+              </p>
+            </div>
+            <SocialLinks />
           </div>
 
           <div className="shrink-0">
             <UniverseProfile />
           </div>
         </section>
-        <section className="mt-6">
+        <section className="mt-4 md:mt-10">
           <Tabs />
         </section>
       </main>
 
-      <footer className="text-center text-sm text-[#999] py-4">
-        © {year} Ankit Jangid. All rights reserved.
+      <footer className="py-5 text-center text-[0.8125rem] text-neutral-600">
+        © {new Date().getFullYear()} Ankit Jangid. All rights reserved.
       </footer>
     </>
   );

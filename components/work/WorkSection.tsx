@@ -18,7 +18,7 @@ export default function WorkSection() {
   return (
     <ul
       aria-label="Projects"
-      className="grid w-full max-w-80 grid-cols-1 justify-between gap-x-8 gap-y-10 text-gray-600 select-none
+      className="grid w-full max-w-80 grid-cols-1 justify-between gap-x-8 gap-y-10 select-none
         sm:max-w-3xl sm:grid-cols-[repeat(2,minmax(0,20rem))]
         lg:max-w-6xl lg:grid-cols-[repeat(3,minmax(0,20rem))]"
     >

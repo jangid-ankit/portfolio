@@ -46,15 +46,15 @@ export default function UniverseProfile() {
 
       <button
         type="button"
-        className="mx-auto flex justify-center gap-2 cursor-pointer hover:underline"
+        className="mx-auto flex min-h-11 cursor-pointer items-center justify-center gap-2 text-sm text-neutral-600 hover:text-blue-700 hover:underline focus-visible:outline-blue-700"
         onClick={changeUniverse}
       >
-        <span className="pt-2 text-[#575656]">{current.label}</span>
-        <span className="pt-2 text-[#575656]">
+        <span>{current.label}</span>
+        <span aria-hidden="true">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="22"
-            height="22"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
           >
             <path
