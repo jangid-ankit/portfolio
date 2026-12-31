@@ -68,6 +68,7 @@ export function createThumbnail(
     return cached;
   }
 
+  // biome-ignore lint/correctness/noComponentHookFactories: Called once per model at module scope to share decoded assets.
   return function Thumbnail({ animate }: { animate: boolean | null }) {
     if (animate === null) return null;
     if (!animate) return <Preview modelUrl={modelUrl} />;

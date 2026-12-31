@@ -1,44 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ankit Jangid’s portfolio
 
-## Getting Started
+Next.js App Router site with React Three Fiber previews and Notion project articles.
 
-First, run the development server:
+## Local development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Use Node.js 22.12 or newer. Run `npm ci` and `npm run dev`, then open [localhost:3000](http://localhost:3000).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The homepage works without credentials. To load articles, put these variables in an untracked `.env.local` file and restart the server.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Purpose |
+| --- | --- |
+| `NOTION_TOKEN` | Server-only token for an integration with read access to the projects database |
+| `NOTION_PROJECTS_DB_ID` | Database with Name, Order and Executed properties |
+| `NEXT_PUBLIC_WEBSITE_URL` | Public site origin including the protocol, set before building |
 
-The site uses system fonts. To update the profile photos, edit the originals in `public/` and the list in [lib/portraits.ts](lib/portraits.ts). Restart the dev server or rebuild to regenerate the responsive WebP files.
+Keep the projects database limited to public material. The reader looks up every named page by slug. The [portfolio list](lib/portfolio.ts) controls the homepage, sitemap and sharing cards. See [search and sharing](docs/phase-3/README.md) for URL fallbacks.
 
-## Project articles
+## Verification
 
-The homepage and `npm run build` work without Notion. To serve project articles, set `NOTION_TOKEN` and `NOTION_PROJECTS_DB_ID` in `.env.local` or the server environment and restart Next.js. Give the integration read access to the portfolio database. Only include projects intended for public viewing. The reader uses the `Name` title and `Order` sort fields and displays the `Executed` date when present.
+Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Stop the dev server before building in the same checkout because both use `.next`. Run `npm start` to serve the build.
 
-The dynamic project route needs a Next.js server. Static GitHub Pages hosting alone cannot run it. Without configuration, the project links show a temporary unavailability message with a link back home.
+The [workflow](.github/workflows/nextjs.yml) runs these checks and tests metadata against local fixtures. It does not publish a site. The browser checks for [3D previews](docs/phase-1-5/README.md), [articles](docs/phase-2-4/README.md) and [keyboard and motion preferences](docs/phase-2-5/README.md) can be run separately with Chrome and playwright-core.
 
-Run `node --test tests/projects.test.mjs` to check the [Notion cache](docs/phase-1-7/README.md) without credentials.
+## Hosting
 
-## Learn More
+Use a Next.js host or Node.js server. The dynamic project route reads Notion at request time and cannot be served by a static GitHub Pages export. Supply the public URL at build time and both Notion variables at runtime. Deploy the generated `public/portraits` and `public/draco` files with the rest of `public`. The Next configuration creates them during development and production builds.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The package manifest overrides Next.js 15’s nested PostCSS version to use the same patched release as Tailwind. Recheck the override with `npm ls postcss` and `npm audit` when upgrading Next.js.

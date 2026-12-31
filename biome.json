@@ -1,0 +1,11 @@
+{
+  "css": { "parser": { "tailwindDirectives": true, "cssModules": true } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "performance": {
+        "noImgElement": "off"
+      }
+    }
+  }
+}

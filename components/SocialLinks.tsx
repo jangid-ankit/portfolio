@@ -2,12 +2,12 @@ export default function SocialLinks() {
   return (
     <div className="mt-4 -ml-2 flex gap-2 text-neutral-600 [&_a]:grid [&_a]:size-11 [&_a]:place-items-center [&_a:hover]:text-blue-700 [&_a:focus-visible]:outline-blue-700">
       <a
-        aria-label="LinkedIn"
         href="https://www.linkedin.com/in/jangidankit"
         target="_blank"
         rel="noopener noreferrer"
       >
-        <svg
+        <span className="sr-only">LinkedIn</span>
+        <svg aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           width="28"
           height="28"
@@ -20,12 +20,12 @@ export default function SocialLinks() {
         </svg>
       </a>
       <a
-        aria-label="GitHub"
         href="https://www.github.com/transientperpetual"
         target="_blank"
         rel="noopener noreferrer"
       >
-        <svg
+        <span className="sr-only">GitHub</span>
+        <svg aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           width="28"
           height="28"
@@ -38,12 +38,12 @@ export default function SocialLinks() {
         </svg>
       </a>
       <a
-        aria-label="GrabCAD"
         href="https://grabcad.com/ankit.jangid-1"
         target="_blank"
         rel="noopener noreferrer"
       >
-        <svg
+        <span className="sr-only">GrabCAD</span>
+        <svg aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           width="28"
           height="28"
@@ -61,12 +61,12 @@ export default function SocialLinks() {
       </a>
 
       <a
-        aria-label="Strava"
         href="https://www.strava.com/athletes/jangidankit"
         target="_blank"
         rel="noopener noreferrer"
       >
-        <svg
+        <span className="sr-only">Strava</span>
+        <svg aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           width="28"
           height="28"
@@ -84,7 +84,7 @@ export default function SocialLinks() {
         target="_blank"
         rel="noopener noreferrer"
       >
-        <svg
+        <svg aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           width="28"
           height="28"

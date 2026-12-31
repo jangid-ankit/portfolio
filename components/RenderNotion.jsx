@@ -20,7 +20,14 @@ import plaintext from 'highlight.js/lib/languages/plaintext'
 hljs.registerLanguage('plaintext', plaintext)
 
 import 'katex/dist/katex.min.css';
-import { InlineMath, BlockMath } from 'react-katex';
+import katex from 'katex'
+
+function Equation({ math, display = false }) {
+  const Element = display ? 'div' : 'span'
+  const html = katex.renderToString(math, { displayMode: display, throwOnError: false, trust: false })
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: Only KaTeX output with trusted commands disabled.
+  return <Element dangerouslySetInnerHTML={{ __html: html }} />
+}
 
 export const Text = ({ text, className }) => {
   if (!text) {
@@ -28,7 +35,8 @@ export const Text = ({ text, className }) => {
   }
   return text.map((value, index) => {
     if (value.type === 'equation') {
-      return <InlineMath key={index} math={value.equation.expression} />
+      // biome-ignore lint/suspicious/noArrayIndexKey: Static Notion rich-text spans have no IDs.
+      return <Equation key={index} math={value.equation.expression} />
     }
     if (!value.text) return value.plain_text
 
@@ -38,6 +46,7 @@ export const Text = ({ text, className }) => {
     } = value
     return (
       <span
+        // biome-ignore lint/suspicious/noArrayIndexKey: Static Notion rich-text spans have no IDs.
         key={index}
         className={clsx(
           bold && 'font-bold',
@@ -190,7 +199,7 @@ function renderBlock(block) {
       return <hr key={id} />
     case 'quote':
       return <blockquote key={id}><Text text={value.rich_text} /></blockquote>
-    case 'code':
+    case 'code': {
       const language = value.language.replace(' ', '').toLowerCase()
       const code = value.rich_text.map((part) => part.plain_text).join('')
       if (language === 'mermaid') {
@@ -206,7 +215,7 @@ function renderBlock(block) {
         codeHighlight = hljs.highlight(code, {
           language,
         }).value
-      } catch (err) {
+      } catch {
         codeHighlight = hljs.highlight(code, {
           language: 'plaintext',
         }).value
@@ -215,13 +224,15 @@ function renderBlock(block) {
       return (
         <pre>
           <code
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: highlight.js escapes source before adding markup.
             dangerouslySetInnerHTML={{ __html: codeHighlight }}
             key={id}
           ></code>
         </pre>
       )
+    }
     case 'pdf':
-    case 'file':
+    case 'file': {
       const src_file =
         value.type === 'external' ? value.external.url : value.file.url
       const splitSourceArray = src_file.split('/')
@@ -238,18 +249,11 @@ function renderBlock(block) {
           {caption_file && <figcaption>{caption_file}</figcaption>}
         </figure>
       )
-    // TODO: support table block
+    }
 
     case 'equation':
-      return <BlockMath math={value.expression} />;
+      return <Equation display math={value.expression} />;
 
-    // case "table":
-    //   console.log(value.children);
-    //   return (
-    //     <div>
-    //       <Text text={value.rich_text} />
-    //     </div>
-    //   );
     default:
       return `❌ Unsupported block (${
         type === 'unsupported' ? 'unsupported by Notion API' : type

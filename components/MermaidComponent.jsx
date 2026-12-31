@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from 'react'
 
 async function renderDiagram(id, code) {
   const { default: mermaid } = await import('mermaid')
-  mermaid.initialize({ startOnLoad: false, theme: 'dark', suppressErrorRendering: true })
+  mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict', suppressErrorRendering: true })
   return mermaid.render(id, code)
 }
 
@@ -27,5 +27,6 @@ export default function MermaidComponent({ code }) {
   }, [id, code])
 
   if (!diagram || diagram.code !== code) return <code>{code}</code>
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: Mermaid renders SVG in strict security mode.
   return <div className="mermaid" dangerouslySetInnerHTML={{ __html: diagram.svg }} />
 }

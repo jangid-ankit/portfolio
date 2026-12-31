@@ -35,7 +35,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
           {project ? author : "IoT · Digital twins · 3D engineering"}
         </div>
       </div>
-      <img src={src} width={432} height={project ? 324 : 432} style={{ objectFit: "cover", borderRadius: 8 }} />
+      <img alt="" src={src} width={432} height={project ? 324 : 432} style={{ objectFit: "cover", borderRadius: 8 }} />
     </div>,
     { width: 1200, height: 630 },
   );

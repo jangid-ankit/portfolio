@@ -30,7 +30,7 @@ export default function Tabs() {
 
   return (
     <>
-      <div id="portfolio" role="group" aria-label="Portfolio" tabIndex={-1} className="mx-auto mb-6 flex max-w-80 scroll-mt-4 gap-3 min-[370px]:gap-5 border-b border-neutral-200 text-xs font-semibold tracking-[0.08em] text-neutral-600 sm:max-w-3xl sm:gap-9 sm:text-sm lg:max-w-6xl">
+      <nav id="portfolio" aria-label="Portfolio" tabIndex={-1} className="mx-auto mb-6 flex max-w-80 scroll-mt-4 gap-3 min-[370px]:gap-5 border-b border-neutral-200 text-xs font-semibold tracking-[0.08em] text-neutral-600 sm:max-w-3xl sm:gap-9 sm:text-sm lg:max-w-6xl">
         {sections.map(({ id, label }) => (
           <button
             key={id}
@@ -67,7 +67,7 @@ export default function Tabs() {
             </svg>
           </button>
         )}
-      </div>
+      </nav>
 
       <section className="flex justify-center">
         {activeTab === "work" ? <WorkSection animate={reduced === undefined ? null : animate} /> : <TechStack />}
