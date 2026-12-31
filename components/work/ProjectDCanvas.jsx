@@ -1,93 +1,21 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
+import { memo } from "react";
 import ProjectCanvas from "./ProjectCanvas";
-import {
-  useGLTF,
-  Edges,
-  PresentationControls,
-  ContactShadows,
-  useAnimations,
-  OrbitControls,
-} from "@react-three/drei";
-import { useRef, useEffect } from "react";
-import * as THREE from "three";
 
-const modelUrl = "/cb350_guard.glb";
-
-export default function ProjectDCanvas() {
+export default function ProjectDCanvas({ model, ...canvasProps }) {
   return (
-    <ProjectCanvas modelUrl={modelUrl} environmentIntensity={1.2}>
-      <ambientLight intensity={0} />
-      <spotLight
-        position={[10, 10, 10]}
-        angle={0.15}
-        penumbra={1}
-        shadow-mapSize={2048}
-        castShadow
-      />
-      {/* <OrbitControls /> */}
-      <PresentationControls
-        global
-        enabled={true} // the controls can be disabled by setting this to false
-        cursor={true}
-        snap={true}
-        config={{ mass: 2, tension: 500 }} // Spring config
-        rotation={[Math.atan(1 / Math.sqrt(2)), Math.PI / 4, 0]} // Default rotation
-        polar={[-Math.PI / 3, Math.PI / 3]} // Vertical limits
-        azimuth={[-Math.PI / 1.4, Math.PI / 2]} // Horizontal limits
-      >
-        {/* <PiCase scale={18} position={[0, -1, 0]} /> */}
-        <AutoRotatingModel />
-      </PresentationControls>
-      {/* <ContactShadows position={[0, -1.4, 0]} opacity={0.75} scale={10} blur={3} far={4} /> */}
+    <ProjectCanvas {...canvasProps} environmentIntensity={1.2}>
+      <Model model={model} />
     </ProjectCanvas>
   );
 }
 
-const edgeMaterial = new THREE.MeshBasicMaterial({
-  color: "black",
-  wireframe: true,
-});
-
-function AutoRotatingModel() {
-  const groupRef = useRef();
-
-  // Auto-rotate every frame
-  useFrame((state, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += 0.01 * 0.1;
-    }
-  });
+const Model = memo(function Model({ model }) {
+  const { nodes, materials } = model;
 
   return (
-    <group ref={groupRef}>
-      <CB350Guard scale={2.6} position={[0, -0.3, 0]} />
-    </group>
-  );
-}
-
-function CB350Guard(props) {
-  const group = useRef(null);
-  const { nodes, materials, animations } = useGLTF(modelUrl);
-  const { actions } = useAnimations(animations, group);
-
-  useEffect(() => {
-    // Play all available animations
-    if (actions) {
-      Object.values(actions).forEach((action) => {
-        action.reset().play();
-      });
-    }
-  }, [actions]);
-
-  // const translucentMaterial1 =
-  //   materials["0.101961_0.101961_0.101961_0.000000_0.000000"].clone();
-  // translucentMaterial1.transparent = true;
-  // translucentMaterial1.opacity = 0.6;
-
- return (
-    <group {...props} dispose={null}>
+    <group scale={2.6} position={[0, -0.3, 0]} dispose={null}>
       <group scale={0.001}>
         <group scale={10}>
           <mesh
@@ -152,6 +80,5 @@ function CB350Guard(props) {
         position={[0.004, -0.482, 0.823]}
       />
     </group>
-  )
-
-}
+  );
+});

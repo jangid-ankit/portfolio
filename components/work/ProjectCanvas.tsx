@@ -1,80 +1,86 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
-import { Environment, useEnvironment, useGLTF } from "@react-three/drei";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { PresentationControls } from "@react-three/drei";
+import { buildGraph, Canvas, useFrame } from "@react-three/fiber";
+import { useRef, type ReactNode } from "react";
+import { EquirectangularReflectionMapping, type Group, type Texture } from "three";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
+import { environmentFile } from "./ProjectThumbnail";
 
-const environmentFile = "/venice_sunset_1k.hdr";
-useGLTF.setDecoderPath("/draco/");
+// Share one decoder pool across the four Draco-compressed models.
+const decoder = new DRACOLoader().setDecoderPath("/draco/");
+const loader = new GLTFLoader().setDRACOLoader(decoder);
+
+// The renderer is imported on demand. Share one HDR across the visible cards.
+const lighting = new RGBELoader()
+  .loadAsync(environmentFile)
+  .then((texture) => {
+    texture.mapping = EquirectangularReflectionMapping;
+    return texture;
+  })
+  .catch(() => null);
+
+export async function loadProject(modelUrl: string) {
+  const [gltf, environment] = await Promise.all([loader.loadAsync(modelUrl), lighting]);
+  const model = { ...buildGraph(gltf.scene), animations: gltf.animations };
+  return { model, environment };
+}
+
+function RotatingModel({ children }: { children: ReactNode }) {
+  const group = useRef<Group>(null);
+  useFrame(() => {
+    if (group.current) group.current.rotation.y += 0.001;
+  });
+  return <group ref={group}>{children}</group>;
+}
 
 type ProjectCanvasProps = {
   children: ReactNode;
-  modelUrl: string;
+  visible: boolean;
+  eventSource: HTMLDivElement;
+  environment: Texture | null;
   environmentIntensity?: number;
+  yaw?: number;
+  polar?: [number, number];
 };
 
 export default function ProjectCanvas({
   children,
-  modelUrl,
+  visible,
+  eventSource,
+  environment,
   environmentIntensity = 0.6,
+  yaw = Math.PI / 4,
+  polar = [-Math.PI / 3, Math.PI / 3],
 }: ProjectCanvasProps) {
-  const container = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const element = container.current;
-    if (!element) return;
-
-    if (typeof IntersectionObserver === "undefined") {
-      setMounted(true);
-      setVisible(true);
-      return;
-    }
-
-    // Load one thumbnail height ahead. Keep the scene and its rotation on exit.
-    const preload = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          // Start both requests while the canvas initializes its WebGL context.
-          useGLTF.preload(modelUrl);
-          useEnvironment.preload({ files: environmentFile });
-          setMounted(true);
-          preload.disconnect();
-        }
-      },
-      { rootMargin: "240px 0px" },
-    );
-    const visibility = new IntersectionObserver((entries) => {
-      setVisible(entries[entries.length - 1].isIntersecting);
-    });
-
-    preload.observe(element);
-    visibility.observe(element);
-    return () => {
-      preload.disconnect();
-      visibility.disconnect();
-    };
-  }, [modelUrl]);
-
   return (
-    <div ref={container} className="h-full w-full bg-[#EBEBEB]">
-      {mounted && (
-        <Canvas
-          frameloop={visible ? "always" : "never"}
-          shadows
-          camera={{ position: [0, -2, 8], fov: 25 }}
-          style={{ touchAction: "none" }}
-        >
-          <Suspense fallback={null}>
-            {children}
-            <Environment
-              files={environmentFile}
-              environmentIntensity={environmentIntensity}
-            />
-          </Suspense>
-        </Canvas>
-      )}
-    </div>
+    <Canvas
+      frameloop={visible ? "always" : "never"}
+      shadows
+      camera={{ position: [0, -2, 8], fov: 25 }}
+      scene={{ environment, environmentIntensity }}
+      eventSource={eventSource}
+      style={{ touchAction: "none", pointerEvents: "auto" }}
+    >
+      {!environment && <ambientLight intensity={1.5} />}
+      <spotLight
+        position={[10, 10, 10]}
+        angle={0.15}
+        penumbra={1}
+        shadow-mapSize={2048}
+        castShadow
+      />
+      <PresentationControls
+        global
+        snap
+        rotation={[Math.atan(1 / Math.sqrt(2)), yaw, 0]}
+        polar={polar}
+        azimuth={[-Math.PI / 1.4, Math.PI / 2]}
+      >
+        <RotatingModel>{children}</RotatingModel>
+      </PresentationControls>
+    </Canvas>
   );
 }

@@ -1,76 +1,21 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
+import { Edges, useAnimations } from "@react-three/drei";
+import { memo, useEffect, useRef } from "react";
 import ProjectCanvas from "./ProjectCanvas";
 import { useBatchedParts } from "./useBatchedParts";
-import {
-  useGLTF,
-  Edges,
-  PresentationControls,
-  ContactShadows,
-  useAnimations,
-  OrbitControls,
-} from "@react-three/drei";
-import { useRef, useEffect } from "react";
-import * as THREE from "three";
 
-const modelUrl = "/pi.glb";
-
-export default function ProjectCCanvas() {
+export default function ProjectCCanvas({ model, ...canvasProps }) {
   return (
-    <ProjectCanvas modelUrl={modelUrl}>
-      <ambientLight intensity={0} />
-      <spotLight
-        position={[10, 10, 10]}
-        angle={0.15}
-        penumbra={1}
-        shadow-mapSize={2048}
-        castShadow
-      />
-      {/* <OrbitControls /> */}
-      <PresentationControls
-        global
-        enabled={true} // the controls can be disabled by setting this to false
-        cursor={true}
-        snap={true}
-        config={{ mass: 2, tension: 500 }} // Spring config
-        rotation={[Math.atan(1 / Math.sqrt(2)), Math.PI / 4, 0]} // Default rotation
-        polar={[-Math.PI / 3, Math.PI / 3]} // Vertical limits
-        azimuth={[-Math.PI / 1.4, Math.PI / 2]} // Horizontal limits
-      >
-        {/* <PiCase scale={18} position={[0, -1, 0]} /> */}
-        <AutoRotatingModel />
-      </PresentationControls>
-      {/* <ContactShadows position={[0, -1.4, 0]} opacity={0.75} scale={10} blur={3} far={4} /> */}
+    <ProjectCanvas {...canvasProps}>
+      <Model model={model} />
     </ProjectCanvas>
   );
 }
 
-const edgeMaterial = new THREE.MeshBasicMaterial({
-  color: "black",
-  wireframe: true,
-});
-
-function AutoRotatingModel() {
-  const groupRef = useRef();
-
-  // Auto-rotate every frame
-  useFrame((state, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += 0.01 * 0.1;
-    }
-  });
-
-  return (
-    <group ref={groupRef}>
-      <PiCase scale={18} position={[0, -0.8, 0]} />
-    </group>
-  );
-}
-
-function PiCase(props) {
+const Model = memo(function Model({ model }) {
   const group = useRef(null);
-  const { nodes, materials, animations } = useGLTF(modelUrl);
+  const { nodes, materials, animations } = model;
   const { actions } = useAnimations(animations, group);
   useBatchedParts(group, animations);
 
@@ -89,7 +34,7 @@ function PiCase(props) {
   translucentMaterial1.opacity = 0.6;
 
   return (
-    <group ref={group} {...props} dispose={null}>
+    <group ref={group} scale={18} position={[0, -0.8, 0]} dispose={null}>
       <group name="Scene">
         <group name="base" position={[0, 0.014, 0]} rotation={[-3.14, 0, 0]}>
           <mesh
@@ -463,4 +408,4 @@ function PiCase(props) {
       </group>
     </group>
   );
-}
+});

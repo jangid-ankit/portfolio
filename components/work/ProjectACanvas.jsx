@@ -1,76 +1,26 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
+import { Edges, useAnimations } from "@react-three/drei";
+import { memo, useEffect, useRef } from "react";
+import * as THREE from "three";
 import ProjectCanvas from "./ProjectCanvas";
 import { useBatchedParts } from "./useBatchedParts";
-import {
-  useGLTF,
-  Edges,
-  PresentationControls,
-  ContactShadows,
-  useAnimations,
-  OrbitControls,
-} from "@react-three/drei";
-import { useRef, useEffect } from "react";
-import * as THREE from "three";
 
-const modelUrl = "/mini_mechanics.glb";
-
-export default function ProjectACanvas() {
+export default function ProjectACanvas({ model, ...canvasProps }) {
   return (
-    <ProjectCanvas modelUrl={modelUrl}>
-      <ambientLight intensity={0} />
-      <spotLight
-        position={[10, 10, 10]}
-        angle={0.15}
-        penumbra={1}
-        shadow-mapSize={2048}
-        castShadow
-      />
-      {/* <OrbitControls /> */}
-      <PresentationControls
-        global
-        enabled={true} // the controls can be disabled by setting this to false
-        cursor={true}
-        snap={true}
-        config={{ mass: 2, tension: 500 }} // Spring config
-        rotation={[Math.atan(1 / Math.sqrt(2)), Math.PI / 2.6, 0]} // Default rotation
-        polar={[-Math.PI / 4, Math.PI / 6]} // Vertical limits
-        azimuth={[-Math.PI / 1.4, Math.PI / 2]} // Horizontal limits
-      >
-        {/* <PiCase scale={18} position={[0, -1, 0]} /> */}
-        <AutoRotatingModel />
-      </PresentationControls>
-      {/* <ContactShadows position={[0, -1.4, 0]} opacity={0.75} scale={10} blur={3} far={4} /> */}
+    <ProjectCanvas
+      {...canvasProps}
+      yaw={Math.PI / 2.6}
+      polar={[-Math.PI / 4, Math.PI / 6]}
+    >
+      <Model model={model} />
     </ProjectCanvas>
   );
 }
 
-const edgeMaterial = new THREE.MeshBasicMaterial({
-  color: "black",
-  wireframe: true,
-});
-
-function AutoRotatingModel() {
-  const groupRef = useRef();
-
-  // Auto-rotate every frame
-  useFrame((state, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += 0.01 * 0.1;
-    }
-  });
-
-  return (
-    <group ref={groupRef}>
-      <Model scale={4.4} position={[0, -0, 0]} />
-    </group>
-  );
-}
-
-function Model(props) {
+const Model = memo(function Model({ model }) {
   const group = useRef(null);
-  const { nodes, materials, animations } = useGLTF(modelUrl);
+  const { nodes, materials, animations } = model;
   const { actions } = useAnimations(animations, group);
   useBatchedParts(group, animations);
 
@@ -96,7 +46,7 @@ function Model(props) {
   });
 
   return (
-    <group ref={group} {...props} dispose={null}>
+    <group ref={group} scale={4.4} position={[0, 0, 0]} dispose={null}>
       <group name="Scene">
         <group name="Copy_of_sssss" position={[0.029, -0.2, -0.017]}>
           <group name="CBLid_<1>">
@@ -847,4 +797,4 @@ function Model(props) {
       </group>
     </group>
   );
-}
+});

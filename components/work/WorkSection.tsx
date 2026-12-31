@@ -1,16 +1,25 @@
-import ProjectCCanvas from "./ProjectCCanvas";
-import ProjectACanvas from "./ProjectACanvas.jsx";
-import ProjectBCanvas from "./ProjectBCanvas.jsx";
-import ProjectDCanvas from "./ProjectDCanvas.jsx";
+"use client";
 
 import Link from "next/link";
+import { createThumbnail } from "./ProjectThumbnail";
+
+const CrashGuard = createThumbnail("/cb350_guard.glb", () =>
+  import("./ProjectDCanvas")
+);
+const Mechanics = createThumbnail("/mini_mechanics.glb", () =>
+  import("./ProjectACanvas")
+);
+const ControlSystem = createThumbnail("/mini_cs.glb", () =>
+  import("./ProjectBCanvas")
+);
+const PiCase = createThumbnail("/pi.glb", () => import("./ProjectCCanvas"));
 
 export default function WorkSection() {
   return (
     <div className="grid grid-cols-1 gap-24 text-gray-600 select-none lg:grid-cols-3">
       {/* <div className="w-[240px] h-[240px] md:w-[320px] "> */}
       <div className="w-[320px] h-[240px] mb-6">
-        <ProjectDCanvas />
+        <CrashGuard />
         <Link
           href={`/work/engineering-a-safer-crash-guard`}
           className="cursor-pointer"
@@ -27,7 +36,7 @@ export default function WorkSection() {
       </div>
 
       <div className="h-[240px] w-[320px] ">
-        <ProjectACanvas />
+        <Mechanics />
         <Link
           href={`/work/smart-planter-mechanics-and-fog-system`}
           className="cursor-pointer"
@@ -42,7 +51,7 @@ export default function WorkSection() {
       </div>
 
       <div className="w-[320px] h-[240px]">
-        <ProjectBCanvas />
+        <ControlSystem />
 
         <Link
           href={`/work/smart-planter-control-system`}
@@ -58,7 +67,7 @@ export default function WorkSection() {
       </div>
 
       <div className="w-[320px] h-[240px] mb-6">
-        <ProjectCCanvas />
+        <PiCase />
         <Link
           href={`/work/raspberry-pi-4-enclosure`}
           className="cursor-pointer"
