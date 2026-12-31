@@ -68,7 +68,9 @@ export function createThumbnail(
     return cached;
   }
 
-  return function Thumbnail() {
+  return function Thumbnail({ animate }: { animate: boolean | null }) {
+    if (animate === null) return null;
+    if (!animate) return <Preview modelUrl={modelUrl} />;
     return <ProjectThumbnail modelUrl={modelUrl} prepare={prepare} />;
   };
 }
@@ -136,14 +138,7 @@ function ProjectThumbnail({
     };
   }, [modelUrl, prepare]);
 
-  const preview = (
-    <img
-      src={`/previews${modelUrl.replace(/\.glb$/, ".png")}`}
-      width={320}
-      height={240}
-      alt=""
-    />
-  );
+  const preview = <Preview modelUrl={modelUrl} />;
 
   return (
     <div ref={container} className="h-full w-full bg-[#EBEBEB]">
@@ -157,5 +152,16 @@ function ProjectThumbnail({
         )}
       </ThumbnailBoundary>
     </div>
+  );
+}
+
+function Preview({ modelUrl }: { modelUrl: string }) {
+  return (
+    <img
+      src={`/previews${modelUrl.replace(/\.glb$/, ".png")}`}
+      width={320}
+      height={240}
+      alt=""
+    />
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import WorkSection from "./work/WorkSection";
 import TechStack from "./TechStack";
 
@@ -12,9 +12,25 @@ const sections = [
 export default function Tabs() {
   const [activeTab, setActiveTab] = useState<(typeof sections)[number]["id"]>("work");
 
+  const [reduced, setReduced] = useState<boolean>();
+  const [override, setOverride] = useState<boolean>();
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function updateMotion() {
+      setReduced(preference.matches);
+      setOverride(undefined);
+    }
+    updateMotion();
+    preference.addEventListener("change", updateMotion);
+    return () => preference.removeEventListener("change", updateMotion);
+  }, []);
+
+  const animate = override ?? !reduced;
+
   return (
     <>
-      <div className="mx-auto mb-6 flex max-w-80 gap-6 border-b border-neutral-200 text-xs font-semibold tracking-[0.08em] text-neutral-600 sm:max-w-3xl sm:gap-9 sm:text-sm lg:max-w-6xl">
+      <div id="portfolio" role="group" aria-label="Portfolio" tabIndex={-1} className="mx-auto mb-6 flex max-w-80 scroll-mt-4 gap-3 min-[370px]:gap-5 border-b border-neutral-200 text-xs font-semibold tracking-[0.08em] text-neutral-600 sm:max-w-3xl sm:gap-9 sm:text-sm lg:max-w-6xl">
         {sections.map(({ id, label }) => (
           <button
             key={id}
@@ -37,10 +53,24 @@ export default function Tabs() {
             <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
           </svg>
         </a>
+        {activeTab === "work" && (
+          <button
+            type="button"
+            className="ml-auto grid size-11 shrink-0 cursor-pointer place-items-center hover:text-blue-700"
+            aria-label="Animated 3D previews"
+            aria-pressed={animate}
+            title={animate ? "Show still previews" : "Play 3D previews"}
+            onClick={() => setOverride(!animate)}
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+              <path d={animate ? "M4 2h3v14H4zM11 2h3v14h-3z" : "M4 2l12 7-12 7z"} />
+            </svg>
+          </button>
+        )}
       </div>
 
       <section className="flex justify-center">
-        {activeTab === "work" ? <WorkSection /> : <TechStack />}
+        {activeTab === "work" ? <WorkSection animate={reduced === undefined ? null : animate} /> : <TechStack />}
       </section>
     </>
   );

@@ -14,7 +14,7 @@ const ControlSystem = createThumbnail("/mini_cs.glb", () =>
 );
 const PiCase = createThumbnail("/pi.glb", () => import("./ProjectCCanvas"));
 
-export default function WorkSection() {
+export default function WorkSection({ animate = true }: { animate?: boolean | null }) {
   return (
     <ul
       aria-label="Projects"
@@ -27,7 +27,7 @@ export default function WorkSection() {
         title="Engineering a Safer Crash Guard"
         description="Inspired from a real-life incident"
       >
-        <CrashGuard />
+        <CrashGuard animate={animate} />
       </ProjectCard>
 
       <ProjectCard
@@ -35,7 +35,7 @@ export default function WorkSection() {
         title="Smart Planter - Mechanics"
         description="Can create the imagined."
       >
-        <Mechanics />
+        <Mechanics animate={animate} />
       </ProjectCard>
 
       <ProjectCard
@@ -43,7 +43,7 @@ export default function WorkSection() {
         title="Smart Planter - Control System"
         description="Can automate anything."
       >
-        <ControlSystem />
+        <ControlSystem animate={animate} />
       </ProjectCard>
 
       <ProjectCard
@@ -51,7 +51,7 @@ export default function WorkSection() {
         title="Raspberry Pi Cooling Case"
         description="Precise engineering. 4000+ downloads on GrabCad"
       >
-        <PiCase />
+        <PiCase animate={animate} />
       </ProjectCard>
     </ul>
   );

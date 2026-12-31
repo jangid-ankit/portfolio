@@ -5,6 +5,12 @@ import UniverseProfile from "../components/Universes";
 export default function Home() {
   return (
     <>
+      <a
+        href="#portfolio"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-6 focus:z-10 focus:bg-white focus:p-3 focus:text-blue-700"
+      >
+        Skip to portfolio
+      </a>
       <main className="min-h-screen px-6 pt-7 pb-14 text-neutral-900 md:pt-16 md:pb-20">
         <section className="mx-auto flex max-w-lg flex-col items-center gap-4 md:max-w-3xl md:flex-row md:items-start md:justify-between md:gap-12 lg:max-w-6xl">
           <div className="md:max-w-[44rem] md:flex-1">
