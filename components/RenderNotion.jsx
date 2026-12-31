@@ -104,7 +104,7 @@ const Embed = (value, type) => {
             }
             height="300"
             width="500"
-            priority
+            loading="lazy"
           />
         </div>
         {caption && <figcaption className="text-center">{caption}</figcaption>}

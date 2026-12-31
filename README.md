@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The site uses system fonts. To update the profile photos, edit the originals in `public/` and the list in [lib/portraits.ts](lib/portraits.ts). Restart the dev server or rebuild to regenerate the responsive WebP files.
 
 ## Learn More
 

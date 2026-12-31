@@ -1,24 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
 
-// List of universe images and their matching phrases
-const universeOptions = [
-  { image: "/universes/uni1.webp", label: "legally licensed" },
-  // { image: "/universes/uni2.webp", label: "not anymore" },
-  { image: "/universes/uni3.webp", label: "first 1/2 marathon" },
-  { image: "/universes/uni5.webp", label: "water proof" },
-  { image: "/universes/uni6.webp", label: "did i make the curve?" },
-  // { image: "/universes/uni7.webp", label: "graduation team" },
-  // { image: "/universes/uni8.webp", label: "can fix 👍" },
-  { image: "/universes/uni9.webp", label: "somewhere in Karnataka" },
-  { image: "/universes/uni10.webp", label: "clocked 190 on Ducati" },
-  { image: "/universes/uni11.webp", label: "ride POV" },
-];
-
-const defaultState = {
-  image: "/profile.jpeg",
-  label: "change vibe",
-};
+import { useRef, useState } from "react";
+import {
+  defaultPortrait,
+  portraitSize,
+  portraitUrl,
+  universeOptions,
+} from "../lib/portraits";
 
 function shuffleArray<T>(array: T[]): T[] {
   const shuffled = [...array];
@@ -30,56 +18,35 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 export default function UniverseProfile() {
-  const [current, setCurrent] = useState(defaultState);
-  const [queue, setQueue] = useState<typeof universeOptions>([]);
-  const [lastUsed, setLastUsed] = useState<typeof defaultState | null>(null);
+  const [current, setCurrent] = useState(defaultPortrait);
+  const queue = useRef<typeof universeOptions>([]);
+  const src = portraitUrl(current.image, 1);
 
-  useEffect(() => {
-    // Initialize queue with all options except the current one
-    const filteredOptions = universeOptions.filter(
-      (option) => option.image !== current.image
-    );
-    setQueue(shuffleArray(filteredOptions));
-  }, []);
-
-  const changeUniverse = () => {
-    if (queue.length === 0) {
-      // When queue is empty, refill it with all options except the current one
-      const filteredOptions = universeOptions.filter(
-        (option) => option.image !== current.image
+  function changeUniverse() {
+    if (queue.current.length === 0) {
+      queue.current = shuffleArray(
+        universeOptions.filter((option) => option.image !== current.image)
       );
-      setQueue(shuffleArray(filteredOptions));
     }
-
-    // Get the next item from the queue
-    const [next, ...restQueue] = queue;
-
-    // Update current and last used states
-    setLastUsed(current);
-    setCurrent(next || defaultState); // Fallback to default if queue is empty
-
-    // Update queue
-    if (restQueue.length === 0) {
-      // Refill queue with all options except the newly selected one
-      const filteredOptions = universeOptions.filter(
-        (option) => option.image !== next.image
-      );
-      setQueue(shuffleArray(filteredOptions));
-    } else {
-      setQueue(restQueue);
-    }
-  };
+    const next = queue.current.pop();
+    if (next) setCurrent(next);
+  }
 
   return (
     <div className="flex-col items-center order-1 select-none md:flex md:order-2">
       <img
-        src={current.image}
+        width={portraitSize}
+        height={portraitSize}
+        fetchPriority={current === defaultPortrait ? "high" : "auto"}
+        srcSet={`${src} 1x, ${portraitUrl(current.image, 2)} 2x`}
+        src={src}
         alt="Ankit Jangid"
-        className="object-cover w-56 h-56 transition duration-300 ease-in-out md:w-56 md:h-56 rounded-sm"
+        className="object-cover w-56 h-56 transition duration-300 ease-in-out rounded-sm"
       />
 
-      <div
-        className="flex justify-center gap-2 cursor-pointer hover:underline"
+      <button
+        type="button"
+        className="mx-auto flex justify-center gap-2 cursor-pointer hover:underline"
         onClick={changeUniverse}
       >
         <span className="pt-2 text-[#575656]">{current.label}</span>
@@ -96,7 +63,7 @@ export default function UniverseProfile() {
             />
           </svg>
         </span>
-      </div>
+      </button>
     </div>
   );
 }

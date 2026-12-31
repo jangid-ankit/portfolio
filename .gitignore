@@ -21,6 +21,9 @@
 /public/draco/draco_*.js
 /public/draco/draco_decoder.wasm
 
+# Responsive photos generated from public/profile.jpeg and public/universes/
+/public/portraits/
+
 # production
 /build
 
