@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 The site uses system fonts. To update the profile photos, edit the originals in `public/` and the list in [lib/portraits.ts](lib/portraits.ts). Restart the dev server or rebuild to regenerate the responsive WebP files.
 
+## Project articles
+
+The homepage and `npm run build` work without Notion. To serve project articles, set `NOTION_TOKEN` and `NOTION_PROJECTS_DB_ID` in `.env.local` or the server environment and restart Next.js. Give the integration read access to the portfolio database. Only include projects intended for public viewing. The reader uses the `Name` title and `Order` sort fields and displays the `Executed` date when present.
+
+The dynamic project route needs a Next.js server. Static GitHub Pages hosting alone cannot run it. Without configuration, the project links show a temporary unavailability message with a link back home.
+
+Run `node --test tests/projects.test.mjs` to check the [Notion cache](docs/phase-1-7/README.md) without credentials.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

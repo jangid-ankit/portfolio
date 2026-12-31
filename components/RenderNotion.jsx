@@ -208,7 +208,7 @@ export const renderBlock = (block) => {
       return <blockquote key={id}>{value.rich_text[0].plain_text}</blockquote>
     case 'code':
       const language = value.language.replace(' ', '').toLowerCase()
-      const code = value.rich_text[0].plain_text
+      const code = value.rich_text.map((part) => part.plain_text).join('')
       if (language === 'mermaid') {
         return (
           <pre>

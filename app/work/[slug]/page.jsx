@@ -1,58 +1,38 @@
 export const dynamic = 'force-dynamic'
 
-import { getDatabase, getBlocks } from '../../../lib/notion';
-import slugify from 'slugify';
+import { getProject } from '../../../lib/notion';
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Container } from '../../../components/Container';
 import { Prose } from '../../../components/Prose';
 import { Text, renderBlock } from '../../../components/RenderNotion';
 import { Fragment } from 'react';
 
-export async function generateStaticParams() {
-  const databaseId = process.env.NOTION_PROJECTS_DB_ID;
-  const database = await getDatabase(databaseId);
-
-  return database.map((project) => ({
-    slug: slugify(project.properties?.Name.title[0]?.plain_text, {
-      lower: true,
-      strict: true,
-    }),
-  }));
+function ProjectUnavailable() {
+  return (
+    <main className="py-16 text-center">
+      <h1 className="text-xl font-semibold">Project temporarily unavailable</h1>
+      <p className="my-4">Please try again later.</p>
+      <Link href="/" className="underline">Back to work</Link>
+    </main>
+  );
 }
 
 export default async function Project({ params }) {
-  const databaseId = process.env.NOTION_PROJECTS_DB_ID;
-  const database = await getDatabase(databaseId);
-  const slug = await params.slug;
-  const year = new Date().getFullYear();
+  if (!getProject) return <ProjectUnavailable />;
 
-  const project = database.find(
-    (post) =>
-      slugify(post.properties?.Name.title[0]?.plain_text, {
-        lower: true,
-        strict: true,
-      }) === slug
-  );
-
-  if (!project) {
-    return <div className="text-center py-16">Project not found.</div>;
+  const { slug } = await params;
+  let project;
+  try {
+    project = await getProject(slug);
+  } catch (error) {
+    console.error('Failed to load project from Notion', error.code || error.name);
+    return <ProjectUnavailable />;
   }
+  if (!project) notFound();
 
-  const id = project.id;
-  const blocks = await getBlocks(id);
-
-  const projectTitle = project.properties?.Name.title;
-
-  const coverImgFn = () => {
-    if (project.cover) {
-      const imgType = project.cover.type;
-      return imgType === 'external'
-        ? project.cover.external.url
-        : project.cover.file.url;
-    }
-    return false;
-  };
-  const coverImg = coverImgFn();
+  const { title, executed, updated, hasCover, blocks } = project;
+  const year = new Date().getFullYear();
 
   return (
     <div>
@@ -71,33 +51,31 @@ export default async function Project({ params }) {
             <article>
               <header className="flex flex-col">
                 <h1 className="mb-4 text-4xl font-bold tracking-wide font-heading text-zinc-800 sm:text-5xl">
-                  <Text text={projectTitle} />
+                  <Text text={title} />
                 </h1>
-                <div className="flex items-center mb-6 font-poppins">
-                  <time
-                    dateTime={new Date(
-                      project.properties.Executed.date.start
-                    ).toISOString()}
-                    className="flex items-center text-sm text-zinc-400 dark:text-zinc-500 md:text-base"
-                  >
-                    {new Date(
-                      project.properties.Executed.date.start
-                    ).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: '2-digit',
-                      year: 'numeric',
-                    })}
-                  </time>
-                </div>
+                {executed && (
+                  <div className="flex items-center mb-6 font-poppins">
+                    <time
+                      dateTime={executed}
+                      className="flex items-center text-sm text-zinc-400 dark:text-zinc-500 md:text-base"
+                    >
+                      {new Date(executed).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: '2-digit',
+                        year: 'numeric',
+                      })}
+                    </time>
+                  </div>
+                )}
               </header>
-              <Prose className={coverImg ? 'mt-8' : 'mt-0'}>
+              <Prose className={hasCover ? 'mt-8' : 'mt-0'}>
                 {blocks.map((block) => (
                   <Fragment key={block.id}>{renderBlock(block)}</Fragment>
                 ))}
               </Prose>
               <div className="my-8 text-sm italic text-center text-zinc-400 dark:text-zinc-500 md:my-12">
                 This post was last updated on{' '}
-                {new Date(project.last_edited_time).toLocaleDateString('en-US', {
+                {new Date(updated).toLocaleDateString('en-US', {
                   month: 'short',
                   day: '2-digit',
                   year: 'numeric',
