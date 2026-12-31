@@ -27,6 +27,11 @@ export const Text = ({ text, className }) => {
     return null
   }
   return text.map((value, index) => {
+    if (value.type === 'equation') {
+      return <InlineMath key={index} math={value.equation.expression} />
+    }
+    if (!value.text) return value.plain_text
+
     const {
       annotations: { bold, code, color, italic, strikethrough, underline },
       text,
@@ -47,7 +52,7 @@ export const Text = ({ text, className }) => {
         {text.link ? (
           <a href={text.link.url}>{text.content}</a>
         ) : code ? (
-          <code className="text-red-500 dark:text-red-400">{text.content}</code>
+          <code>{text.content}</code>
         ) : (
           text.content
         )}
@@ -115,67 +120,48 @@ const Embed = (value, type) => {
   }
 }
 
-const renderNestedList = (block) => {
-  const { type } = block
-  const value = block[type]
-  if (!value) return null
+// Notion returns each list item as a sibling block. Keep consecutive items together.
+export function renderBlocks(blocks) {
+  const elements = []
+  for (let i = 0; i < blocks.length;) {
+    const block = blocks[i]
+    const { type, id } = block
+    if (type !== 'numbered_list_item' && type !== 'bulleted_list_item') {
+      elements.push(<Fragment key={id}>{renderBlock(block)}</Fragment>)
+      i++
+      continue
+    }
 
-  const isNumberedList = value.children[0].type === 'numbered_list_item'
-
-  if (isNumberedList) {
-    return <ol>{value.children.map((block) => renderBlock(block))}</ol>
+    const List = type === 'numbered_list_item' ? 'ol' : 'ul'
+    const items = []
+    while (blocks[i]?.type === type) {
+      const item = blocks[i++]
+      const { rich_text, children } = item[type]
+      items.push(
+        <li key={item.id}>
+          <Text text={rich_text} />
+          {children && renderBlocks(children)}
+        </li>
+      )
+    }
+    elements.push(<List key={id}>{items}</List>)
   }
-  return <ul>{value.children.map((block) => renderBlock(block))}</ul>
+  return elements
 }
 
-export const renderBlock = (block) => {
+function renderBlock(block) {
   const { type, id } = block
   const value = block[type]
-    // if (type === "equation") return <BlockMath math={value.expression} />;
-  
+
   switch (type) {
     case 'paragraph':
-      return (
-        <p>
-          <Text text={value.rich_text} className={"text-[#2d2d2d]"}/>
-        </p>
-      )
+      return <p><Text text={value.rich_text} /></p>
     case 'heading_1':
-      return (
-        <h1>
-          <Text text={value.rich_text} className="font-bold tracking-wide" />
-        </h1>
-      )
+      return <h2><Text text={value.rich_text} /></h2>
     case 'heading_2':
-      return (
-        <h2>
-          <Text text={value.rich_text} className="font-bold tracking-wide" />
-        </h2>
-      )
+      return <h3><Text text={value.rich_text} /></h3>
     case 'heading_3':
-      return (
-        <h3>
-          <Text text={value.rich_text} className="tracking-wide font-heading" />
-        </h3>
-      )
-    case 'bulleted_list_item':
-      return (
-        <ul className="m-0 list-disc">
-          <li>
-            <Text text={value.rich_text} />
-            {!!value.children && renderNestedList(block)}
-          </li>
-        </ul>
-      )
-    case 'numbered_list_item':
-      return (
-        <ol className="m-0 list-decimal">
-          <li>
-            <Text text={value.rich_text} />
-            {!!value.children && renderNestedList(block)}
-          </li>
-        </ol>
-      )
+      return <h4><Text text={value.rich_text} /></h4>
     case 'to_do':
       return (
         <div>
@@ -191,9 +177,7 @@ export const renderBlock = (block) => {
           <summary>
             <Text text={value.rich_text} />
           </summary>
-          {value.children?.map((block) => (
-            <Fragment key={block.id}>{renderBlock(block)}</Fragment>
-          ))}
+          {value.children && renderBlocks(value.children)}
         </details>
       )
     case 'child_page':
@@ -201,11 +185,11 @@ export const renderBlock = (block) => {
     case 'image':
     case 'video':
     case 'embed':
-      return <figure className="mt-6 mb-4">{Embed(value, type)}</figure>
+      return <figure>{Embed(value, type)}</figure>
     case 'divider':
       return <hr key={id} />
     case 'quote':
-      return <blockquote key={id}>{value.rich_text[0].plain_text}</blockquote>
+      return <blockquote key={id}><Text text={value.rich_text} /></blockquote>
     case 'code':
       const language = value.language.replace(' ', '').toLowerCase()
       const code = value.rich_text.map((part) => part.plain_text).join('')
@@ -229,7 +213,7 @@ export const renderBlock = (block) => {
       }
 
       return (
-        <pre className="text-xs md:custom-scrollbar dark:prose-invert md:text-sm">
+        <pre>
           <code
             dangerouslySetInnerHTML={{ __html: codeHighlight }}
             key={id}
@@ -245,9 +229,9 @@ export const renderBlock = (block) => {
       const caption_file = value.caption ? value.caption[0]?.plain_text : ''
       return (
         <figure>
-          <div className="text-gray-300 no-underline">
+          <div>
             📎{' '}
-            <Link href={src_file} className="no-underline" passHref>
+            <Link href={src_file}>
               {lastElementInArray.split('?')[0]}
             </Link>
           </div>
