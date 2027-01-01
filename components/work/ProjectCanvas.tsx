@@ -2,7 +2,7 @@
 
 import { PresentationControls } from "@react-three/drei";
 import { buildGraph, Canvas, useFrame } from "@react-three/fiber";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { EquirectangularReflectionMapping, type Group, type Texture } from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -28,9 +28,19 @@ export async function loadProject(modelUrl: string) {
   return { model, environment };
 }
 
-function RotatingModel({ children }: { children: ReactNode }) {
+function RotatingModel({ children, onFirstFrame }: {
+  children: ReactNode;
+  onFirstFrame: () => void;
+}) {
+  const frame = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+  }, []);
   const group = useRef<Group>(null);
   useFrame(() => {
+    // Fiber draws after useFrame callbacks. Keep the still until the next paint.
+    if (frame.current === null) frame.current = requestAnimationFrame(onFirstFrame);
     if (group.current) group.current.rotation.y += 0.001;
   });
   return <group ref={group}>{children}</group>;
@@ -40,6 +50,7 @@ type ProjectCanvasProps = {
   children: ReactNode;
   visible: boolean;
   eventSource: HTMLDivElement;
+  onFirstFrame: () => void;
   environment: Texture | null;
   environmentIntensity?: number;
   yaw?: number;
@@ -50,6 +61,7 @@ export default function ProjectCanvas({
   children,
   visible,
   eventSource,
+  onFirstFrame,
   environment,
   environmentIntensity = 0.6,
   yaw = Math.PI / 4,
@@ -79,7 +91,7 @@ export default function ProjectCanvas({
         polar={polar}
         azimuth={[-Math.PI / 1.4, Math.PI / 2]}
       >
-        <RotatingModel>{children}</RotatingModel>
+        <RotatingModel onFirstFrame={onFirstFrame}>{children}</RotatingModel>
       </PresentationControls>
     </Canvas>
   );

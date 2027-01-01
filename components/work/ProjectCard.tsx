@@ -16,7 +16,7 @@ export default function ProjectCard({
 }: ProjectCardProps) {
   return (
     <li className="min-w-0">
-      <div className="aspect-[4/3] w-full bg-[#EBEBEB]">{children}</div>
+      <div className="relative isolate aspect-[4/3] w-full bg-[#EBEBEB]">{children}</div>
       <Link
         href={href}
         className="group mt-3 block text-neutral-900 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"

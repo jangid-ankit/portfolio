@@ -15,7 +15,7 @@ export const environmentFile = "/venice_sunset_1k.hdr";
 
 type Assets = Awaited<ReturnType<typeof loadProject>>;
 type SceneComponent = ComponentType<
-  Assets & { visible: boolean; eventSource: HTMLDivElement }
+  Assets & { visible: boolean; eventSource: HTMLDivElement; onFirstFrame: () => void }
 >;
 type Scene = { Component: SceneComponent; assets: Assets };
 type MountedScene = Scene & { target: HTMLDivElement };
@@ -70,7 +70,6 @@ export function createThumbnail(
 
   // biome-ignore lint/correctness/noComponentHookFactories: Called once per model at module scope to share decoded assets.
   return function Thumbnail({ animate }: { animate: boolean | null }) {
-    if (animate === null) return null;
     if (!animate) return <Preview modelUrl={modelUrl} />;
     return <ProjectThumbnail modelUrl={modelUrl} prepare={prepare} />;
   };
@@ -85,6 +84,7 @@ function ProjectThumbnail({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<MountedScene | "failed">();
+  const [drawn, setDrawn] = useState(false);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -142,13 +142,15 @@ function ProjectThumbnail({
   const preview = <Preview modelUrl={modelUrl} />;
 
   return (
-    <div ref={container} className="h-full w-full bg-[#EBEBEB]">
+    <div ref={container} className="relative h-full w-full bg-[#EBEBEB]">
       <ThumbnailBoundary fallback={preview}>
-        {scene === "failed" ? preview : scene && (
+        {!drawn && preview}
+        {scene && scene !== "failed" && (
           <scene.Component
             {...scene.assets}
             visible={visible}
             eventSource={scene.target}
+            onFirstFrame={() => setDrawn(true)}
           />
         )}
       </ThumbnailBoundary>
@@ -159,6 +161,8 @@ function ProjectThumbnail({
 function Preview({ modelUrl }: { modelUrl: string }) {
   return (
     <img
+      className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+      loading="lazy"
       src={`/previews${modelUrl.replace(/\.glb$/, ".png")}`}
       width={320}
       height={240}

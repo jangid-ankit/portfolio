@@ -26,11 +26,27 @@ async function check(browser, scenario, expectedLive, blocked) {
     };
   }, scenario === "WebGL disabled");
 
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  if (scenario === "slow model") {
+    await page.route("**/mini_cs.glb", async (route) => {
+      await gate;
+      await route.continue();
+    });
+  }
   if (blocked) {
     await page.route(blocked, (route) => route.fulfill({ status: 404, body: "" }));
   }
 
-  await page.goto(url);
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  if (scenario === "slow model") {
+    await page.waitForFunction(() => {
+      const images = document.querySelectorAll('img[src^="/previews/"]');
+      return images.length === 1 && images[0].src.endsWith("/mini_cs.png") &&
+        images[0].naturalWidth === 320 && document.querySelectorAll("canvas").length === 3;
+    });
+    release();
+  }
   await page.waitForFunction((live) => {
     const previews = [...document.querySelectorAll('img[src^="/previews/"]')];
     const canvases = [...document.querySelectorAll("canvas")];
@@ -50,7 +66,7 @@ async function check(browser, scenario, expectedLive, blocked) {
   }, counts);
 
   assert.equal(await page.locator('a[href^="/work/"]').count(), 4);
-  assert.equal(requests.filter((path) => path.startsWith("/previews/")).length, 4 - expectedLive);
+  assert.equal(requests.filter((path) => path.startsWith("/previews/")).length, 4);
   if (scenario === "WebGL disabled") {
     assert(!requests.some((path) => /\.glb$|\.hdr$|^\/draco\//.test(path)));
   }
@@ -65,7 +81,14 @@ async function check(browser, scenario, expectedLive, blocked) {
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
+    const html = await browser.newPage({ javaScriptEnabled: false });
+    await html.goto(url);
+    assert.equal(await html.locator('img[src^="/previews/"][loading="lazy"]').count(), 4);
+    assert.equal(await html.locator('a[href^="/work/"]').count(), 4);
+    await html.close();
+    console.log("Passed static HTML");
     await check(browser, "normal", 4);
+    await check(browser, "slow model", 4);
     await check(browser, "missing model", 3, "**/mini_cs.glb");
     await check(browser, "missing lighting", 4, "**/*.hdr");
     await check(browser, "missing decoder", 0, "**/*.wasm");
