@@ -25,6 +25,9 @@ async function check(browser, fallback) {
   const grid = page.getByRole("list", { name: "Projects" });
   const media = grid.locator(fallback ? "img" : "canvas");
   await media.nth(3).waitFor();
+  // The canvas mounts before its first draw. Resizing early can pause a
+  // newly offscreen canvas while its still is correctly covering it.
+  if (!fallback) await grid.locator("img").first().waitFor({ state: "detached" });
   if (fallback) await media.evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
 
   for (const width of widths) {

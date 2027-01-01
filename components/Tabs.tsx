@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import WorkSection from "./work/WorkSection";
-import TechStack from "./TechStack";
+import { createContext, type ReactNode, useEffect, useState } from "react";
+
+export const MotionContext = createContext<boolean | null>(null);
 
 const sections = [
   { id: "work", label: "WORK" },
   { id: "tech", label: "TECH STACK" },
 ] as const;
 
-export default function Tabs() {
+export default function Tabs({ work, tech }: { work: ReactNode; tech: ReactNode }) {
   const [activeTab, setActiveTab] = useState<(typeof sections)[number]["id"]>("work");
 
   const [reduced, setReduced] = useState<boolean>();
@@ -70,7 +70,9 @@ export default function Tabs() {
       </nav>
 
       <section className="flex justify-center">
-        {activeTab === "work" ? <WorkSection animate={reduced === undefined ? null : animate} /> : <TechStack />}
+        <MotionContext.Provider value={reduced === undefined ? null : animate}>
+          {activeTab === "work" ? work : tech}
+        </MotionContext.Provider>
       </section>
     </>
   );

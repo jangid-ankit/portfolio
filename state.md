@@ -1,16 +1,14 @@
 # Portfolio handoff
 
-Updated 2027-01-01 on `perf/static-previews-asset-caching`, branched from local main at `ef83cc8`. See [AGENTS.md](AGENTS.md) for architecture and commands. Check `git status --short --branch` before resuming.
+Updated 2027-01-01. Production and main are at `7100230` after Phase 6.1–6.2. The deployed checks passed for all four articles, responsive layouts, fallback previews and repeat-visit caching. See [AGENTS.md](AGENTS.md) before editing.
 
 ## In progress
 
-- Phase 6.1 renders lazy PNG previews in the homepage HTML until the live models draw. The [thumbnail checks](docs/phase-1-5/check-thumbnails.cjs) now cover JavaScript disabled and a delayed GLB. Phase 1.5’s zero-preview-request measurement is historical.
-- Phase 6.2 versions production asset URLs by content. [Check the generated assets](docs/phase-6/check-assets.mjs) against the matching production build. Development keeps original URLs.
-- Local production checks passed for previews, fallback behavior, motion, layout, and fixture SEO. Next.js estimates 113 KB of first-load homepage JS, up from 112 KB. The new still images add transfer on a cold load.
+Branch `perf/article-rendering-and-web-vitals` implements [Phase 7](docs/phase-7/README.md) and [Phase 8](docs/phase-8/README.md). Local checks cover ISR cache hits, image sizing, stable URLs, transient error recovery, SEO, article navigation, layout and motion. Speed Insights is opt-in. The lab baseline is from the existing production release.
 
 ## Planned work
 
-Test the branch on a Vercel preview before merging. Verify real article navigation, preview-to-canvas transitions, mobile behavior and repeat-visit caching. Keep production unchanged until approved. Asset compression and article rendering changes remain proposals.
+Verify the new Vercel preview with real Notion content, including optimized images, GIFs, cache hits and browser metrics. Keep production unchanged until approved. After Phases 7 and 8, revisit HDR size (6.3) and GLB geometry (6.4). Preserve the current assets for visual comparisons.
 
 ## Baseline to preserve
 

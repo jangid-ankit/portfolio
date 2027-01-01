@@ -24,7 +24,7 @@ The [workflow](.github/workflows/nextjs.yml) runs these checks and tests metadat
 
 ## Hosting
 
-Use a Next.js host or Node.js server. The dynamic project route reads Notion at request time and cannot be served by a static GitHub Pages export. Supply the public URL at build time and both Notion variables at runtime. Deploy the entire `public` directory from the build. Next generates portraits and Draco files for development and production. Production builds also copy previews, models, HDR lighting, portraits and decoders to `public/portfolio-assets/<hash>/`. Only these versioned URLs get a one-year immutable cache policy. The three Draco files share a version because the loader takes a directory URL.
+Use a Next.js host or Node.js server. Project articles use [on-demand ISR and stable media URLs](docs/phase-7/README.md), which require a server runtime. See [Web Vitals](docs/phase-8/README.md) for lab checks and optional Speed Insights. Supply the public URL at build time and both Notion variables at runtime. Deploy the entire `public` directory from the build. Next generates portraits and Draco files for development and production. Production builds also copy previews, models, HDR lighting, portraits and decoders to `public/portfolio-assets/<hash>/`. Only these versioned URLs get a one-year immutable cache policy. The three Draco files share a version because the loader takes a directory URL.
 
 Run `node docs/phase-6/check-assets.mjs http://localhost:3000` against the matching production build to verify the served files, headers and initial HTML.
 

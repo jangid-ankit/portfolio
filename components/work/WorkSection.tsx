@@ -1,22 +1,8 @@
-"use client";
-
 import ProjectCard from "./ProjectCard";
-import { createThumbnail } from "./ProjectThumbnail";
+import ModelPreview from "./ModelPreview";
 import { portfolio } from "../../lib/portfolio";
 
-const scenes = {
-  cb350_guard: () => import("./ProjectDCanvas"),
-  mini_mechanics: () => import("./ProjectACanvas"),
-  mini_cs: () => import("./ProjectBCanvas"),
-  pi: () => import("./ProjectCCanvas"),
-};
-
-const projects = portfolio.map(({ model, ...project }) => ({
-  ...project,
-  Thumbnail: createThumbnail(model, scenes[model]),
-}));
-
-export default function WorkSection({ animate = true }: { animate?: boolean | null }) {
+export default function WorkSection() {
   return (
     <ul
       aria-label="Projects"
@@ -24,9 +10,9 @@ export default function WorkSection({ animate = true }: { animate?: boolean | nu
         sm:max-w-3xl sm:grid-cols-[repeat(2,minmax(0,20rem))]
         lg:max-w-6xl lg:grid-cols-[repeat(3,minmax(0,20rem))]"
     >
-      {projects.map(({ slug, title, caption, Thumbnail }) => (
+      {portfolio.map(({ slug, title, caption, model }) => (
         <ProjectCard key={slug} href={`/work/${slug}`} title={title} description={caption}>
-          <Thumbnail animate={animate} />
+          <ModelPreview model={model} />
         </ProjectCard>
       ))}
     </ul>

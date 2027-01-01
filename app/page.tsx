@@ -1,4 +1,6 @@
 import SocialLinks from "../components/SocialLinks";
+import WorkSection from "../components/work/WorkSection";
+import TechStack from "../components/TechStack";
 import Tabs from "../components/Tabs";
 import UniverseProfile from "../components/Universes";
 
@@ -47,7 +49,7 @@ export default function Home() {
           </div>
         </section>
         <section className="mt-4 md:mt-10">
-          <Tabs />
+          <Tabs work={<WorkSection />} tech={<TechStack />} />
         </section>
       </main>
 

@@ -26,7 +26,7 @@ This is a single Next.js 15 App Router application with React 19 and Tailwind CS
 
 1. Check the Notion slug. The reader slugifies the **first** plain-text segment of `Name` with lowercase and strict mode. The first matching row in ascending `Order` wins. `Executed` supplies the optional display date. Renaming a page can break existing links.
 2. For a featured project, add its slug, display title, caption, description and model key to `lib/portfolio.ts`. This list drives the homepage, sitemap and project sharing images. **Any named Notion page with a valid slug can be read directly**, including unlisted pages. Keep the database public-content only.
-3. Add `public/<model>.glb` and `public/previews/<model>.png` (320 × 240). Register the scene’s dynamic import in `WorkSection.tsx`. Match the GLB node names and materials in the corresponding scene. Existing mappings are `mini_mechanics` → A, `mini_cs` → B, `pi` → C, `cb350_guard` → D in `components/work/Project{A,B,C,D}Canvas.jsx`.
+3. Add `public/<model>.glb` and `public/previews/<model>.png` (320 × 240). Register the scene’s dynamic import in `ModelPreview.tsx`. Match the GLB node names and materials in the corresponding scene. Existing mappings are `mini_mechanics` → A, `mini_cs` → B, `pi` → C, `cb350_guard` → D in `components/work/Project{A,B,C,D}Canvas.jsx`.
 4. Check the link, live scene, still preview and generated share image. Review fixture slugs and expected project counts in the browser and SEO checks.
 
 ### Preview lifecycle
@@ -37,8 +37,9 @@ This is a single Next.js 15 App Router application with React 19 and Tailwind CS
 
 ### Article lifecycle
 
-- `lib/notion.js` creates the server-only reader when both credentials exist. `lib/projects.mjs` paginates the index and fetches top-level blocks only for requested projects. Its process-local cache shares pending reads, retries failures and refreshes within five minutes or earlier for expiring media.
-- The dynamic route uses React `cache` to share one result between metadata and rendering per request. Preserve `null` for a missing slug (`notFound()`) and `undefined` for missing configuration or upstream failure (temporary message). Both request no indexing.
+- [Article caching](docs/phase-7/README.md) uses a persistent five-minute metadata index and on-demand ISR. Keep expiring file URLs out of cached HTML. `lib/media.mjs` constructs revisioned URLs and `app/media/[slug]/[id]/route.js` resolves them. Test changes with `docs/phase-7/check.mjs`.
+- React `cache` shares metadata lookup with the page. The body reads blocks inside Suspense. Missing slugs use `notFound()`, absent credentials display the noindex unavailable message, and upstream exceptions must propagate to preserve the last good ISR page.
+- Keep Work and Tech Stack server-rendered slots of Tabs. ModelPreview consumes its motion context. Use the [Web Vitals check](docs/phase-8/README.md) when changing boundaries.
 - Extend block rendering in `RenderNotion.jsx`. Keep KaTeX trust disabled and Mermaid lazy and strict in `MermaidComponent.jsx`. Add representative blocks to the article fixture.
 - Share images are built from local files. Unlisted articles use the home image. Without a configured production origin or Vercel fallback, the sitemap is empty and absolute sharing and canonical URLs are omitted.
 
