@@ -24,3 +24,20 @@ One production baseline sample per page on 2027-01-01, before this branch (`7100
 ## Field measurements
 
 Speed Insights is opt-in. Enable it for the Vercel project, set `NEXT_PUBLIC_SPEED_INSIGHTS=1` in the target environment before building and redeploy. Leave it unset to omit reporting. Review p75 by route and device in Vercel once enough production visits have accumulated. Avoid treating lab interactions as field INP.
+
+## Hosted comparison
+
+[Three paired rounds](hosted.csv) on 2027-01-01 compared production `7100230` with Vercel preview `23996a3`. Each round ran production followed by preview in separate Chrome contexts. The table shows medians in milliseconds except for CLS. These runs precede the loading placeholder adjustment.
+
+| Page | Device | Production LCP | Preview LCP | Production INP | Preview INP | Production CLS | Preview CLS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Home | Desktop | 304 | 724 | 40 | 32 | 0 | 0 |
+| Home | Phone | 240 | 820 | 32 | 40 | 0 | 0 |
+| Crash guard | Desktop | 980 | 488 | 16 | 16 | 0 | 0.097 |
+| Crash guard | Phone | 1052 | 708 | 16 | 16 | 0 | 0 |
+
+Preview LCP was lower for the article and higher for the homepage. The protected preview included Vercel tooling and had higher median TTFB in all four comparisons. A separate mobile trace identified the portrait as the homepage LCP element on both sites. Avoid attributing the difference solely to code. Repeat on the same host after release.
+
+The desktop article shift came from the two footers appearing beneath the short Suspense fallback and moving offscreen once the body arrived. The follow-up reserves a viewport of loading space. With a delayed local body and a 900 px viewport, both footers stayed below 1180 px while loading.
+
+The hosted checks also covered all four articles, 34 optimized images, five direct animations, lazy video embedding, motion preferences, keyboard navigation, grid widths, fallback previews and social metadata.

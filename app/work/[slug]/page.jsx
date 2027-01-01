@@ -83,7 +83,8 @@ export default async function Project({ params }) {
               </time>
             )}
           </header>
-          <Suspense fallback={<p role="status">Loading article…</p>}>
+          {/* Keep both footers below the viewport until the body arrives. */}
+          <Suspense fallback={<p className="min-h-screen" role="status">Loading article…</p>}>
             <ArticleBody slug={slug} readBlocks={readBlocks} />
           </Suspense>
           <footer className="mt-12 flex flex-wrap items-center justify-between gap-x-6 border-t border-neutral-200 pt-4 text-sm text-neutral-600">

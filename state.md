@@ -4,11 +4,11 @@ Updated 2027-01-01. Production and main are at `7100230` after Phase 6.1–6.2. 
 
 ## In progress
 
-Branch `perf/article-rendering-and-web-vitals` implements [Phase 7](docs/phase-7/README.md) and [Phase 8](docs/phase-8/README.md). Local checks cover ISR cache hits, image sizing, stable URLs, transient error recovery, SEO, article navigation, layout and motion. Speed Insights is opt-in. The lab baseline is from the existing production release.
+Branch `perf/article-rendering-and-web-vitals` implements [Phase 7](docs/phase-7/README.md) and [Phase 8](docs/phase-8/README.md). Local checks cover ISR cache hits, image sizing, stable URLs, transient error recovery, SEO, article navigation, layout and motion. Speed Insights is opt-in. The [hosted comparison](docs/phase-8/README.md#hosted-comparison) covers production and preview before the footer fix. All four articles returned Vercel cache hits. All 39 images decoded.
 
 ## Planned work
 
-Verify the new Vercel preview with real Notion content, including optimized images, GIFs, cache hits and browser metrics. Keep production unchanged until approved. After Phases 7 and 8, revisit HDR size (6.3) and GLB geometry (6.4). Preserve the current assets for visual comparisons.
+Recheck homepage LCP under comparable hosting conditions. The protected preview was slower to serve the homepage. Check article CLS after release. Keep production unchanged until approved. After Phases 7 and 8, revisit HDR size (6.3) and GLB geometry (6.4). Preserve the current assets for visual comparisons.
 
 ## Baseline to preserve
 
