@@ -1,12 +1,10 @@
 # Portfolio handoff
 
-Updated 2027-01-01. Production and main are at `5330803` after Phases 7 and 8. All four articles returned cache hits and 39 images decoded. Speed Insights remains opt-in. See [AGENTS.md](AGENTS.md) before editing.
+Updated 2027-01-01. Main is at `fdc9a9b` on `jangid-ankit/portfolio` after transferring from `transientperpetual/portfolio`, merging [PR #1](https://github.com/jangid-ankit/portfolio/pull/1) (default Ducati portrait, removed `"legally licensed"` portrait, and removed the 3D motion toggle), and activating the `main` branch ruleset. Speed Insights remains opt-in. See [AGENTS.md](AGENTS.md) before editing.
 
 ## In progress
 
-[PR #2](https://github.com/transientperpetual/portfolio/pull/2) is open on `ci/required-preview-checks`. All three jobs passed at `b1d0323`, including the protected Vercel test against four real articles. The GitHub automation secret is configured and working.
-
-**Pending owner action** — GitHub reported no active rules on `main` at the last check. Follow [the ruleset activation steps](.github/rulesets/README.md#activate-or-update-the-ruleset) and confirm the checks appear as required on the PR. Check the latest run before merging. Use [dev.md](dev.md) for release verification.
+None. `VERCEL_AUTOMATION_BYPASS_SECRET` and the `main` branch ruleset (`verify`, `preview`, `hosted-preview`) are active on `jangid-ankit/portfolio`. Use [dev.md](dev.md) for release verification.
 
 ## Planned work
 
