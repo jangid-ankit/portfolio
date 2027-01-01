@@ -13,20 +13,16 @@ export default function Tabs({ work, tech }: { work: ReactNode; tech: ReactNode 
   const [activeTab, setActiveTab] = useState<(typeof sections)[number]["id"]>("work");
 
   const [reduced, setReduced] = useState<boolean>();
-  const [override, setOverride] = useState<boolean>();
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     function updateMotion() {
       setReduced(preference.matches);
-      setOverride(undefined);
     }
     updateMotion();
     preference.addEventListener("change", updateMotion);
     return () => preference.removeEventListener("change", updateMotion);
   }, []);
-
-  const animate = override ?? !reduced;
 
   return (
     <>
@@ -53,24 +49,10 @@ export default function Tabs({ work, tech }: { work: ReactNode; tech: ReactNode 
             <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
           </svg>
         </a>
-        {activeTab === "work" && (
-          <button
-            type="button"
-            className="ml-auto grid size-11 shrink-0 cursor-pointer place-items-center hover:text-blue-700"
-            aria-label="Animated 3D previews"
-            aria-pressed={animate}
-            title={animate ? "Show still previews" : "Play 3D previews"}
-            onClick={() => setOverride(!animate)}
-          >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
-              <path d={animate ? "M4 2h3v14H4zM11 2h3v14h-3z" : "M4 2l12 7-12 7z"} />
-            </svg>
-          </button>
-        )}
       </nav>
 
       <section className="flex justify-center">
-        <MotionContext.Provider value={reduced === undefined ? null : animate}>
+        <MotionContext.Provider value={reduced === undefined ? null : !reduced}>
           {activeTab === "work" ? work : tech}
         </MotionContext.Provider>
       </section>

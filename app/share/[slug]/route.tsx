@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { portfolio } from "../../../lib/portfolio";
+import { defaultPortrait } from "../../../lib/portraits";
 import { author } from "../../../lib/seo";
 
 export const dynamic = "force-static";
@@ -15,9 +16,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params;
   const project = portfolio.find(item => item.slug === slug);
   if (!project && slug !== "home") return new Response(null, { status: 404 });
-  const file = project ? `previews/${project.model}.png` : "profile.jpeg";
-  const bytes = await readFile(join(process.cwd(), "public", file));
-  const src = `data:image/${project ? "png" : "jpeg"};base64,${bytes.toString("base64")}`;
+  const file = project ? `previews/${project.model}.png` : defaultPortrait.image;
+  const raw = await readFile(join(process.cwd(), "public", file));
+  const isWebp = file.endsWith(".webp");
+  const bytes = isWebp ? await (await import("sharp")).default(raw).png().toBuffer() : raw;
+  const mime = isWebp || project ? "png" : "jpeg";
+  const src = `data:image/${mime};base64,${bytes.toString("base64")}`;
 
   return new ImageResponse(
     <div style={{

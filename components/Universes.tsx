@@ -45,17 +45,19 @@ export default function UniverseProfile() {
         className="object-cover w-56 h-56 transition duration-300 ease-in-out rounded-sm"
       />
 
+      <p className="mt-2 text-center text-sm text-neutral-600">{current.label}</p>
+
       <button
         type="button"
-        className="mx-auto flex min-h-11 cursor-pointer items-center justify-center gap-2 text-sm text-neutral-600 hover:text-blue-700 hover:underline focus-visible:outline-blue-700"
+        className="mx-auto flex min-h-11 cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-blue-700 hover:underline focus-visible:outline-blue-700"
         onClick={changeUniverse}
       >
-        <span>{current.label}</span>
+        <span>change vibe</span>
         <span aria-hidden="true">
           <svg aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
           >
             <path
