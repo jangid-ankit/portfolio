@@ -1,8 +1,10 @@
 # Phase 2.5 · Keyboard access and motion
 
-The first Tab reveals a skip link to the portfolio controls. A visible focus outline follows keyboard navigation. The Work view includes an “Animated 3D previews” toggle. Space or Enter switches all four previews together.
+The first Tab reveals a skip link to the portfolio controls. A visible focus outline follows keyboard navigation.
 
-Live, draggable models remain the default. With reduced motion enabled, the page starts with the existing still previews and skips loading the 3D assets. Selecting stills unmounts the canvases. Returning to live previews starts the animations again using cached assets. The choice lasts across Work and Tech Stack switches until the page unmounts or the system preference changes. If WebGL or a model is unavailable, its still preview remains in place even with animation enabled.
+Live, draggable models remain the default. With reduced motion enabled (`prefers-reduced-motion: reduce`), the page starts with the existing still previews and skips loading the 3D assets. If WebGL or a model is unavailable, its still preview remains in place.
+
+> **Note:** The manual `"Animated 3D previews"` play/pause toggle introduced in this phase was later removed in [PR #1](https://github.com/jangid-ankit/portfolio/pull/1); keyboard navigation and `prefers-reduced-motion` handling remain active.
 
 ## Verification
 
