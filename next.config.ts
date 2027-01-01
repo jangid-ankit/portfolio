@@ -12,6 +12,8 @@ import {
 } from "./lib/portraits";
 
 const nextConfig: NextConfig = {
+  // Only the article media endpoint needs optimizer URLs with a revision query.
+  images: { localPatterns: [{ pathname: "/media/*/*" }] },
   async headers() {
     return [{
       source: "/portfolio-assets/:hash([a-f0-9]{16})/:path*",
