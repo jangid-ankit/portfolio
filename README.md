@@ -2,11 +2,13 @@
 
 Next.js App Router site with React Three Fiber previews and Notion project articles.
 
+[Development and deployment](dev.md) · [Architecture and agent instructions](AGENTS.md) · [Current work](state.md)
+
 ## Local development
 
 Use Node.js 22.12 or newer. Run `npm ci` and `npm run dev`, then open [localhost:3000](http://localhost:3000).
 
-The homepage works without credentials. To load articles, put these variables in an untracked `.env.local` file and restart the server.
+The homepage works without credentials. To load articles locally, put both Notion variables in an untracked `.env.local` file and restart the server.
 
 | Variable | Purpose |
 | --- | --- |
@@ -20,7 +22,7 @@ Keep the projects database limited to public material. The reader looks up every
 
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Stop the dev server before building in the same checkout because both use `.next`. Run `npm start` to serve the build.
 
-The [workflow](.github/workflows/nextjs.yml) runs these checks and tests metadata against local fixtures. The [PR checks guide](.github/rulesets/README.md) covers enforcement and the automated Chrome preview suite. It does not publish a site. The browser checks for [3D previews](docs/phase-1-5/README.md), [articles](docs/phase-2-4/README.md) and [keyboard and motion preferences](docs/phase-2-5/README.md) can be run separately with Chrome and playwright-core.
+After building, run `npm run test:preview` with Chrome installed. It starts a local server with sample articles. See [dev.md](dev.md) for the PR checks, protected Vercel preview, production verification and rollback. The [owner guide](.github/rulesets/README.md) covers branch enforcement.
 
 ## Hosting
 

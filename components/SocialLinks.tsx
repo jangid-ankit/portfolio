@@ -20,7 +20,7 @@ export default function SocialLinks() {
         </svg>
       </a>
       <a
-        href="https://www.github.com/transientperpetual"
+        href="https://www.github.com/jangid-ankit"
         target="_blank"
         rel="noopener noreferrer"
       >

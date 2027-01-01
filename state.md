@@ -4,7 +4,9 @@ Updated 2027-01-01. Production and main are at `5330803` after Phases 7 and 8. A
 
 ## In progress
 
-Branch `ci/required-preview-checks` adds a local Chrome preview and a same-repository Vercel smoke test to GitHub Actions. The hosted test needs the automation secret described in the owner setup guide. The [main branch ruleset](.github/rulesets/README.md) needs separate activation in GitHub. Check live rules before relying on enforcement.
+[PR #2](https://github.com/transientperpetual/portfolio/pull/2) is open on `ci/required-preview-checks`. All three jobs passed at `b1d0323`, including the protected Vercel test against four real articles. The GitHub automation secret is configured and working.
+
+**Pending owner action** — GitHub reported no active rules on `main` at the last check. Follow [the ruleset activation steps](.github/rulesets/README.md#activate-or-update-the-ruleset) and confirm the checks appear as required on the PR. Check the latest run before merging. Use [dev.md](dev.md) for release verification.
 
 ## Planned work
 
