@@ -13,7 +13,7 @@ const scenes = {
 
 const projects = portfolio.map(({ model, ...project }) => ({
   ...project,
-  Thumbnail: createThumbnail(`/${model}.glb`, scenes[model]),
+  Thumbnail: createThumbnail(model, scenes[model]),
 }));
 
 export default function WorkSection({ animate = true }: { animate?: boolean | null }) {

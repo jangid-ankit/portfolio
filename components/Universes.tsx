@@ -1,5 +1,6 @@
 "use client";
 
+import { assetUrl } from "../lib/assets";
 import { useRef, useState } from "react";
 import {
   defaultPortrait,
@@ -20,7 +21,7 @@ function shuffleArray<T>(array: T[]): T[] {
 export default function UniverseProfile() {
   const [current, setCurrent] = useState(defaultPortrait);
   const queue = useRef<typeof universeOptions>([]);
-  const src = portraitUrl(current.image, 1);
+  const src = assetUrl(portraitUrl(current.image, 1));
 
   function changeUniverse() {
     if (queue.current.length === 0) {
@@ -38,7 +39,7 @@ export default function UniverseProfile() {
         width={portraitSize}
         height={portraitSize}
         fetchPriority={current === defaultPortrait ? "high" : "auto"}
-        srcSet={`${src} 1x, ${portraitUrl(current.image, 2)} 2x`}
+        srcSet={`${src} 1x, ${assetUrl(portraitUrl(current.image, 2))} 2x`}
         src={src}
         alt="Ankit Jangid"
         className="object-cover w-56 h-56 transition duration-300 ease-in-out rounded-sm"

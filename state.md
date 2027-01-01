@@ -1,21 +1,16 @@
 # Portfolio handoff
 
-Updated 2027-01-01 against local `main` at `7270ffb`. See [AGENTS.md](AGENTS.md) for architecture and commands. Check `git status --short --branch` and `git log -5 --oneline` before resuming. At review time local main was 14 commits ahead of the local `origin/main` reference.
+Updated 2027-01-01 on `perf/static-previews-asset-caching`, branched from local main at `ef83cc8`. See [AGENTS.md](AGENTS.md) for architecture and commands. Check `git status --short --branch` before resuming.
 
 ## In progress
 
-**Phase 5 benchmark documentation is local and untracked.** The `docs/phase-5/` directory contains a report, four screenshots, `runs.csv` and `summarize.mjs`. The measurements are complete. Review the files together before including them in a commit. A fresh clone will lack them until they are tracked and shared.
-
-From the repository root, reproduce the report table with `node docs/phase-5/summarize.mjs docs/phase-5/runs.csv`. The output matched the report on 2027-01-01. This rechecks the recorded data only.
-
-No application edits were pending at review time. No open GitHub issues or pull requests surfaced in the repository search.
+- Phase 6.1 renders lazy PNG previews in the homepage HTML until the live models draw. The [thumbnail checks](docs/phase-1-5/check-thumbnails.cjs) now cover JavaScript disabled and a delayed GLB. Phase 1.5’s zero-preview-request measurement is historical.
+- Phase 6.2 versions production asset URLs by content. [Check the generated assets](docs/phase-6/check-assets.mjs) against the matching production build. Development keeps original URLs.
+- Local production checks passed for previews, fallback behavior, motion, layout, and fixture SEO. Next.js estimates 113 KB of first-load homepage JS, up from 112 KB. The new still images add transfer on a cold load.
 
 ## Planned work
 
-No next feature or release date is recorded. The following are candidates for discussion.
-
-- **Reduce initial mobile transfer.** [Phase 1.8](docs/phase-1-8/README.md) identifies the crash guard GLB and shared HDR as the largest targets. Together they still account for 3.24 MB of 3.73 MB on the emulated phone. Compare visual fidelity, first draw and bytes before and after scrolling if changing either asset.
-- **Validate beyond local emulation.** The Phase 5 comparison used local production builds and Chrome phone emulation. Real-device performance, deployed hosting and live Notion article caching remain unmeasured by that benchmark.
+Test the branch on a Vercel preview before merging. Verify real article navigation, preview-to-canvas transitions, mobile behavior and repeat-visit caching. Keep production unchanged until approved. Asset compression and article rendering changes remain proposals.
 
 ## Baseline to preserve
 

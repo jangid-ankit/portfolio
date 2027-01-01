@@ -24,6 +24,8 @@ The [workflow](.github/workflows/nextjs.yml) runs these checks and tests metadat
 
 ## Hosting
 
-Use a Next.js host or Node.js server. The dynamic project route reads Notion at request time and cannot be served by a static GitHub Pages export. Supply the public URL at build time and both Notion variables at runtime. Deploy the generated `public/portraits` and `public/draco` files with the rest of `public`. The Next configuration creates them during development and production builds.
+Use a Next.js host or Node.js server. The dynamic project route reads Notion at request time and cannot be served by a static GitHub Pages export. Supply the public URL at build time and both Notion variables at runtime. Deploy the entire `public` directory from the build. Next generates portraits and Draco files for development and production. Production builds also copy previews, models, HDR lighting, portraits and decoders to `public/portfolio-assets/<hash>/`. Only these versioned URLs get a one-year immutable cache policy. The three Draco files share a version because the loader takes a directory URL.
+
+Run `node docs/phase-6/check-assets.mjs http://localhost:3000` against the matching production build to verify the served files, headers and initial HTML.
 
 The package manifest overrides Next.js 15’s nested PostCSS version to use the same patched release as Tailwind. Recheck the override with `npm ls postcss` and `npm audit` when upgrading Next.js.

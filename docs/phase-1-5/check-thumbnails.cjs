@@ -41,14 +41,14 @@ async function check(browser, scenario, expectedLive, blocked) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   if (scenario === "slow model") {
     await page.waitForFunction(() => {
-      const images = document.querySelectorAll('img[src^="/previews/"]');
+      const images = document.querySelectorAll('img[src*="/previews/"]');
       return images.length === 1 && images[0].src.endsWith("/mini_cs.png") &&
         images[0].naturalWidth === 320 && document.querySelectorAll("canvas").length === 3;
     });
     release();
   }
   await page.waitForFunction((live) => {
-    const previews = [...document.querySelectorAll('img[src^="/previews/"]')];
+    const previews = [...document.querySelectorAll('img[src*="/previews/"]')];
     const canvases = [...document.querySelectorAll("canvas")];
     return (
       previews.length === 4 - live &&
@@ -66,12 +66,12 @@ async function check(browser, scenario, expectedLive, blocked) {
   }, counts);
 
   assert.equal(await page.locator('a[href^="/work/"]').count(), 4);
-  assert.equal(requests.filter((path) => path.startsWith("/previews/")).length, 4);
+  assert.equal(requests.filter((path) => path.includes("/previews/")).length, 4);
   if (scenario === "WebGL disabled") {
-    assert(!requests.some((path) => /\.glb$|\.hdr$|^\/draco\//.test(path)));
+    assert(!requests.some((path) => /\.glb$|\.hdr$|\/draco\//.test(path)));
   }
   if (scenario === "missing model") {
-    assert(requests.includes("/previews/mini_cs.png"));
+    assert(requests.some(path => path.endsWith("/previews/mini_cs.png")));
   }
   assert.deepEqual(errors, []);
   console.log("Passed", scenario);
@@ -83,7 +83,7 @@ async function check(browser, scenario, expectedLive, blocked) {
   try {
     const html = await browser.newPage({ javaScriptEnabled: false });
     await html.goto(url);
-    assert.equal(await html.locator('img[src^="/previews/"][loading="lazy"]').count(), 4);
+    assert.equal(await html.locator('img[src*="/previews/"][loading="lazy"]').count(), 4);
     assert.equal(await html.locator('a[href^="/work/"]').count(), 4);
     await html.close();
     console.log("Passed static HTML");

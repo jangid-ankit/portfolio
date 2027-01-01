@@ -7,10 +7,10 @@ import { EquirectangularReflectionMapping, type Group, type Texture } from "thre
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-import { environmentFile } from "./ProjectThumbnail";
+import { decoderPath, environmentFile } from "../../lib/assets";
 
 // Share one decoder pool across the four Draco-compressed models.
-const decoder = new DRACOLoader().setDecoderPath("/draco/");
+const decoder = new DRACOLoader().setDecoderPath(decoderPath);
 const loader = new GLTFLoader().setDRACOLoader(decoder);
 
 // The renderer is imported on demand. Share one HDR across the visible cards.

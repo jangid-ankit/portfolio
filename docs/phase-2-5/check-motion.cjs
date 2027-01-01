@@ -15,7 +15,7 @@ const { chromium } = require("playwright-core");
       if (/\.(glb|hdr|wasm)$/.test(request.url())) assets.push(request.url());
     });
     await page.goto(process.argv[2] || "http://localhost:3000");
-    const stills = page.locator('img[src^="/previews/"]');
+    const stills = page.locator('img[src*="/previews/"]');
     const motion = page.getByRole("button", { name: "Animated 3D previews" });
     const live = page.locator("canvas");
     await stills.nth(3).waitFor();

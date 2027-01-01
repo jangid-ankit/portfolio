@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
-import { copyFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { portfolio } from "./lib/portfolio";
 import {
   defaultPortrait,
   portraitSize,
@@ -11,10 +13,10 @@ import {
 
 const nextConfig: NextConfig = {
   async headers() {
-    return ["/venice_sunset_1k.hdr", "/draco/:file"].map((source) => ({
-      source,
-      headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
-    }));
+    return [{
+      source: "/portfolio-assets/:hash([a-f0-9]{16})/:path*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }];
   },
 };
 
@@ -41,6 +43,38 @@ async function preparePortraits() {
   }
 }
 
+const decoderFiles = ["draco_decoder.wasm", "draco_wasm_wrapper.js", "draco_decoder.js"];
+
+function versionAssets() {
+  const root = "public/portfolio-assets";
+  rmSync(root, { recursive: true, force: true });
+  const versions: Record<string, string> = {};
+  function publish(path: string, files = [path]) {
+    const hash = createHash("sha256");
+    for (const file of files) hash.update(readFileSync(join("public", file)));
+    const version = hash.digest("hex").slice(0, 16);
+    versions[path] = version;
+    for (const file of files) {
+      const target = join(root, version, file);
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(join("public", file), target);
+    }
+  }
+
+  // DRACOLoader resolves its wrapper and binaries relative to one directory.
+  publish("/draco/", decoderFiles.map(file => `/draco/${file}`));
+  publish("/venice_sunset_1k.hdr");
+  for (const { model } of portfolio) {
+    publish(`/${model}.glb`);
+    publish(`/previews/${model}.png`);
+  }
+  for (const { image } of [defaultPortrait, ...universeOptions]) {
+    publish(portraitUrl(image, 1));
+    publish(portraitUrl(image, 2));
+  }
+  return versions;
+}
+
 export default async function config(phase: string) {
   if (phase === PHASE_DEVELOPMENT_SERVER || phase === PHASE_PRODUCTION_BUILD) {
     await preparePortraits();
@@ -49,9 +83,12 @@ export default async function config(phase: string) {
     const source = "node_modules/three/examples/jsm/libs/draco/gltf";
     const destination = "public/draco";
     mkdirSync(destination, { recursive: true });
-    for (const file of ["draco_decoder.wasm", "draco_wasm_wrapper.js", "draco_decoder.js"]) {
+    for (const file of decoderFiles) {
       copyFileSync(join(source, file), join(destination, file));
     }
+  }
+  if (phase === PHASE_PRODUCTION_BUILD) {
+    return { ...nextConfig, env: { PORTFOLIO_ASSET_VERSIONS: JSON.stringify(versionAssets()) } };
   }
   return nextConfig;
 }

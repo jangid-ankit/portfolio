@@ -33,7 +33,7 @@ This is a single Next.js 15 App Router application with React 19 and Tailwind CS
 
 `ProjectThumbnail.tsx` waits for motion preferences, loads the scene within 240 px of the viewport and tracks actual visibility separately. Keep Three.js behind the lazy import. Reuse decoded assets across tab changes. Reduced motion, paused previews, missing WebGL2 and failed scenes use the PNG. Keep the article link usable independently of the canvas.
 
-`ProjectCanvas.tsx` shares Draco decoding and HDR lighting, handles rotation and dragging, and stops frames offscreen. `useBatchedParts.ts` merges compatible solid meshes. Check outlines, transparency and animations after geometry changes. `next.config.ts` generates portrait variants and copies decoder binaries during dev/build. Edit source assets and configuration, leaving generated files and the tracked Draco license intact.
+`ProjectCanvas.tsx` shares Draco decoding and HDR lighting, handles rotation and dragging, and stops frames offscreen. `useBatchedParts.ts` merges compatible solid meshes. Check outlines, transparency and animations after geometry changes. `next.config.ts` generates portrait variants and copies decoder binaries during dev/build. Production also generates content-addressed copies under `public/portfolio-assets/`. Use `lib/assets.ts` to resolve their URLs and keep loader and preload paths identical. Edit source assets and configuration, leaving generated files and the tracked Draco license intact. Verify a matching build with [the asset check](docs/phase-6/check-assets.mjs).
 
 ### Article lifecycle
 

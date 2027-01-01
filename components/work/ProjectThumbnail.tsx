@@ -11,7 +11,7 @@ import {
 import { preload } from "react-dom";
 import type { loadProject } from "./ProjectCanvas";
 
-export const environmentFile = "/venice_sunset_1k.hdr";
+import { assetUrl, decoderPath, environmentFile } from "../../lib/assets";
 
 type Assets = Awaited<ReturnType<typeof loadProject>>;
 type SceneComponent = ComponentType<
@@ -47,9 +47,12 @@ class ThumbnailBoundary extends Component<
 }
 
 export function createThumbnail(
-  modelUrl: string,
+  model: string,
   load: () => Promise<{ default: SceneComponent }>,
 ) {
+  const modelUrl = assetUrl(`/${model}.glb`);
+  const previewUrl = assetUrl(`/previews/${model}.png`);
+
   async function loadScene() {
     const [{ default: Component }, assets] = await Promise.all([
       load(),
@@ -70,15 +73,17 @@ export function createThumbnail(
 
   // biome-ignore lint/correctness/noComponentHookFactories: Called once per model at module scope to share decoded assets.
   return function Thumbnail({ animate }: { animate: boolean | null }) {
-    if (!animate) return <Preview modelUrl={modelUrl} />;
-    return <ProjectThumbnail modelUrl={modelUrl} prepare={prepare} />;
+    if (!animate) return <Preview src={previewUrl} />;
+    return <ProjectThumbnail previewUrl={previewUrl} modelUrl={modelUrl} prepare={prepare} />;
   };
 }
 
 function ProjectThumbnail({
+  previewUrl,
   modelUrl,
   prepare,
 }: {
+  previewUrl: string;
   modelUrl: string;
   prepare: () => Promise<Scene>;
 }) {
@@ -101,8 +106,8 @@ function ProjectThumbnail({
       preload(modelUrl, options);
       preload(environmentFile, options);
       if (typeof WebAssembly === "object") {
-        preload("/draco/draco_wasm_wrapper.js", options);
-        preload("/draco/draco_decoder.wasm", options);
+        preload(`${decoderPath}draco_wasm_wrapper.js`, options);
+        preload(`${decoderPath}draco_decoder.wasm`, options);
       }
       // Give Fiber a concrete event target even if the tab changes during setup.
       prepare().then(
@@ -139,7 +144,7 @@ function ProjectThumbnail({
     };
   }, [modelUrl, prepare]);
 
-  const preview = <Preview modelUrl={modelUrl} />;
+  const preview = <Preview src={previewUrl} />;
 
   return (
     <div ref={container} className="relative h-full w-full bg-[#EBEBEB]">
@@ -158,12 +163,12 @@ function ProjectThumbnail({
   );
 }
 
-function Preview({ modelUrl }: { modelUrl: string }) {
+function Preview({ src }: { src: string }) {
   return (
     <img
       className="pointer-events-none absolute inset-0 z-10 h-full w-full"
       loading="lazy"
-      src={`/previews${modelUrl.replace(/\.glb$/, ".png")}`}
+      src={src}
       width={320}
       height={240}
       alt=""

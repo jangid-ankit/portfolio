@@ -37,3 +37,4 @@ jobs:
           trap 'kill "$server" || true' EXIT
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 --silent --show-error --output /dev/null http://127.0.0.1:3459/
           node docs/phase-3/check-seo.mjs http://127.0.0.1:3459
+          node docs/phase-6/check-assets.mjs http://127.0.0.1:3459
