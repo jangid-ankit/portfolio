@@ -1,11 +1,16 @@
-export const dynamic = 'force-dynamic'
+// Generate on the first visit so builds and previews need no live database.
+export const dynamic = 'force-static'
+export const revalidate = 300
+export function generateStaticParams() { return [] }
 
-import { getProject } from '../../../lib/notion';
+import { findProject } from '../../../lib/notion';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import styles from './article.module.css';
 import { Text, renderBlocks } from '../../../components/RenderNotion';
-import { cache } from 'react';
+import { cache, Suspense } from 'react';
+import { withDimensions } from '../../../lib/dimensions';
+import { articleBlocks } from '../../../lib/media.mjs';
 import { pageMetadata } from '../../../lib/seo';
 import { portfolio } from '../../../lib/portfolio';
 
@@ -32,16 +37,13 @@ function ProjectUnavailable() {
   );
 }
 
-// Metadata and page rendering must see the same Notion result, including failures.
-const loadProject = cache(async (slug) => {
-  if (!getProject) return undefined;
-  try {
-    return await getProject(slug);
-  } catch (error) {
-    console.error('Failed to load project from Notion', error.code || error.name);
-    return undefined;
-  }
-});
+// Let upstream errors fail regeneration so Next keeps the last good HTML.
+const loadProject = cache(async slug => findProject ? findProject(slug) : undefined);
+
+async function ArticleBody({ slug, readBlocks }) {
+  const blocks = articleBlocks(slug, await Promise.all((await readBlocks()).map(withDimensions)));
+  return <div className={styles.prose}>{renderBlocks(blocks)}</div>;
+}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -64,7 +66,7 @@ export default async function Project({ params }) {
   if (project === undefined) return <ProjectUnavailable />;
   if (!project) notFound();
 
-  const { title, executed, updated, blocks } = project;
+  const { title, executed, updated, readBlocks } = project;
 
   return (
     <>
@@ -81,7 +83,9 @@ export default async function Project({ params }) {
               </time>
             )}
           </header>
-          <div className={styles.prose}>{renderBlocks(blocks)}</div>
+          <Suspense fallback={<p role="status">Loading article…</p>}>
+            <ArticleBody slug={slug} readBlocks={readBlocks} />
+          </Suspense>
           <footer className="mt-12 flex flex-wrap items-center justify-between gap-x-6 border-t border-neutral-200 pt-4 text-sm text-neutral-600">
             <BackToWork />
             {updated && (

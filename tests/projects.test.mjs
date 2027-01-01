@@ -10,7 +10,11 @@ const page = (results, next_cursor = null) => ({ results, next_cursor })
 const listProjects = async () => page([project('a', 'First'), project('b', 'Second')])
 
 function reader(query, list) {
-  return createProjectReader({ databases: { query }, blocks: { children: { list } } }, 'db')
+  const find = createProjectReader({ databases: { query }, blocks: { children: { list } } }, 'db')
+  return async slug => {
+    const project = await find(slug)
+    return project && { ...project, blocks: await project.readBlocks() }
+  }
 }
 
 test('reads all pages in order, skips unnamed rows and preserves the first matching slug', async () => {
@@ -94,4 +98,29 @@ test('failed requests are retried without caching partial results', async () => 
   await assert.rejects(get('first'), /database unavailable/)
   await assert.rejects(get('first'), /block unavailable/)
   assert.deepEqual((await get('first')).blocks, [{ id: 1 }, { id: 2 }])
+})
+
+test('a second instance can reuse serialized metadata without fetching blocks or extending freshness', async t => {
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  const query = t.mock.fn(listProjects)
+  const list = t.mock.fn(async () => page([]))
+  let snapshot
+  const persist = load => async () => {
+    if (!snapshot || now >= snapshot.fetchedAt + 300_000) snapshot = JSON.parse(JSON.stringify(await load()))
+    return snapshot
+  }
+  const instance = () => createProjectReader({ databases: { query }, blocks: { children: { list } } }, 'db', persist)
+  await instance()('first')
+  now += 299_999
+  const find = instance()
+  const first = await find('first')
+  assert.equal(first.title[0].plain_text, 'First')
+  assert.equal(query.mock.callCount(), 1)
+  assert.equal(list.mock.callCount(), 0)
+  await first.readBlocks()
+  assert.equal(list.mock.callCount(), 1)
+  now++
+  await find('first')
+  assert.equal(query.mock.callCount(), 2)
 })

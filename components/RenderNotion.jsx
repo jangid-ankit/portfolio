@@ -1,5 +1,4 @@
 import { Fragment } from 'react'
-import Link from 'next/link'
 import Image from 'next/image'
 import MermaidComponent from './MermaidComponent'
 
@@ -75,7 +74,7 @@ const components = {
   MediaImg: (props) => <Image unoptimized {...props} fill />,
 }
 
-const Embed = (value, type) => {
+const Embed = (value, type, dimensions) => {
   let src
 
   try {
@@ -85,7 +84,8 @@ const Embed = (value, type) => {
   }
   const caption = value.caption ? value.caption[0]?.plain_text : ''
   if (src.startsWith('https://x.com')) {
-    const tweetId = src.match(/status\/(\d+)/)[1]
+    const tweetId = src.match(/status\/(\d+)/)?.[1]
+    if (!tweetId) return <a href={src}>View post</a>
     return (
       <div className="justify-center light md:flex">
         <Tweet id={tweetId} components={components} />
@@ -99,25 +99,28 @@ const Embed = (value, type) => {
     }
     return (
       <iframe
-        title="youtube"
+        title={caption || 'YouTube video'}
+        loading="lazy"
         className="w-full aspect-video rounded-3xl"
         src={src}
-        alt={caption}
       />
     )
   } else if (type === 'image') {
+    const optimize = src.startsWith('/media/') && /\.(png|jpe?g|webp|avif)$/i.test(value.file?.name)
+
     return (
       <>
         <div className="flex items-center justify-center">
           <Image
-            unoptimized
+            unoptimized={!optimize}
+            sizes="(min-width: 768px) 672px, (min-width: 640px) calc(100vw - 96px), calc(100vw - 48px)"
             src={src}
             alt={caption ? caption : 'Notion image'}
             className={
-              'block h-min w-full rounded-md object-contain duration-700 ease-in-out blur-0 grayscale-0'
+              'block h-auto w-full rounded-md object-contain duration-700 ease-in-out blur-0 grayscale-0'
             }
-            height="300"
-            width="500"
+            height={dimensions?.height || 300}
+            width={dimensions?.width || 500}
             loading="lazy"
           />
         </div>
@@ -191,10 +194,12 @@ function renderBlock(block) {
       )
     case 'child_page':
       return <p>{value.title}</p>
+    case 'unavailable_media':
+      return <p>Media temporarily unavailable.</p>
     case 'image':
     case 'video':
     case 'embed':
-      return <figure>{Embed(value, type)}</figure>
+      return <figure>{Embed(value, type, block.dimensions)}</figure>
     case 'divider':
       return <hr key={id} />
     case 'quote':
@@ -242,9 +247,9 @@ function renderBlock(block) {
         <figure>
           <div>
             📎{' '}
-            <Link href={src_file}>
-              {lastElementInArray.split('?')[0]}
-            </Link>
+            <a href={src_file}>
+              {value.file?.name || lastElementInArray.split('?')[0]}
+            </a>
           </div>
           {caption_file && <figcaption>{caption_file}</figcaption>}
         </figure>
