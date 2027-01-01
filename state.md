@@ -4,7 +4,7 @@ Updated 2027-01-01. Production and main are at `5330803` after Phases 7 and 8. A
 
 ## In progress
 
-Branch `ci/required-preview-checks` adds a local Chrome preview to GitHub Actions. The [main branch ruleset](.github/rulesets/README.md) needs separate activation in GitHub. Check live rules before relying on enforcement.
+Branch `ci/required-preview-checks` adds a local Chrome preview and a same-repository Vercel smoke test to GitHub Actions. The hosted test needs the automation secret described in the owner setup guide. The [main branch ruleset](.github/rulesets/README.md) needs separate activation in GitHub. Check live rules before relying on enforcement.
 
 ## Planned work
 
